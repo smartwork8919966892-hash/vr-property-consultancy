@@ -44,8 +44,10 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 .propertyFacts span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .property .pill{margin:8px 0 0;align-self:flex-start;font-size:12px;padding:7px 13px}
 .propertyDescription{display:none}
-.compactActions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
-.compactActions button{font-size:14px;padding:10px 14px;border-radius:13px;white-space:nowrap}
+.compactActions{display:flex;flex-direction:row;align-items:center;gap:7px;flex-wrap:nowrap;margin-top:9px}
+.compactActions button{font-size:12px;padding:8px 10px;border-radius:11px;white-space:nowrap;min-width:0}
+.whatsappBtn{display:inline-flex;align-items:center;justify-content:center}
+.waIcon{display:none;font-size:19px;line-height:1;font-weight:700}
 .pagination{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin:18px 0 26px}
 .pagination button{padding:8px 12px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px}
 .pagination button.active{background:var(--navy);color:#fff}
@@ -66,10 +68,16 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
  .propertyFacts{display:flex;flex-direction:column;font-size:12px;gap:3px}
  .propertyCode{font-size:9px;padding:3px 6px;margin-bottom:5px}
  .property .pill{font-size:10px;padding:5px 9px;margin-top:6px}
- .compactActions{gap:6px;margin-top:9px}
- .compactActions button{font-size:11px;padding:7px 9px;border-radius:10px}
+ .compactActions{display:flex;flex-direction:row;flex-wrap:nowrap;gap:5px;margin-top:8px}
+ .compactActions button{font-size:10px;padding:7px 8px;border-radius:9px;min-width:0}
+ .detailsBtn{flex:1 1 auto}
+ .whatsappBtn{flex:0 0 auto}
+
 }
 @media(max-width:380px){
+ .waFull{display:none}
+ .waIcon{display:inline}
+ .whatsappBtn{width:34px;height:32px;padding:4px!important}
  .property{min-height:155px}
  .cover,.cover img{min-height:155px}
  .body{padding:9px}
@@ -209,8 +217,8 @@ function render(){
         <div class="meta propertyFacts"><span>📍 ${safe(p.location||"—")}</span><span>💰 ${safe(p.price||"Price on request")}</span></div>
         <span class="pill ${statusClass}">${safe(p.status||"Available")}</span>
         <div class="compactActions">
-          <button class="light" type="button" onclick="openPropertyDetails('${p.id}')">View Details</button>
-          <button class="light" type="button" onclick="sendWhatsAppEnquiry('${p.id}')">WhatsApp</button>
+          <button class="light detailsBtn" type="button" onclick="openPropertyDetails('${p.id}')">View Details</button>
+          <button class="light whatsappBtn" type="button" onclick="sendWhatsAppEnquiry('${p.id}')" aria-label="WhatsApp Enquiry" title="WhatsApp Enquiry"><span class="waFull">WhatsApp</span><span class="waIcon" aria-hidden="true">☏</span></button>
           ${isAdmin?`<button class="light" type="button" onclick="editProperty('${p.id}')">Edit</button><button class="danger" type="button" onclick="deleteProperty('${p.id}')">Delete</button>`:""}
         </div>
       </div></article>`;
