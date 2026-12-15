@@ -212,7 +212,7 @@ function render(){
       <div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}" loading="lazy" onclick="openPropertyGallery('${p.id}')" title="View photos">`:"Property photos coming soon"}${photos.length>1?`<span class="photoCount">＋${photos.length-1}</span>`:""}</div>
       <div class="body">
         <div class="propertyCode">ID: ${safe(p.property_code||"Pending")}</div><h3>${safe(p.title)}</h3>
-        <div class="meta propertyFacts"><span>📍 ${safe(p.location||"—")}</span><span>💰 ${safe(p.price||"Price on request")}</span></div>
+        <div class="meta propertyFacts"><span>📍 ${safe(p.location||"—")} · ${safe(p.facing||"—")}</span><span>💰 ${safe(p.price||"Price on request")}</span></div>
         <div class="cardBottom">
           <span class="pill ${statusClass}">${safe(p.status||"Available")}</span>
           <div class="compactActions">
