@@ -56,7 +56,7 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 .pagination button:disabled{opacity:.4}
 .pagination .pageInfo{font-size:12px;color:var(--muted);margin:0 5px}
 .detailsDialog{max-height:90vh;overflow:auto}
-.detailsDialog .modal{padding:20px}
+.detailsDialog .modal{padding:20px}.adminDetailPanel{margin-top:18px;padding:14px;border:1px solid #cbd8e8;border-radius:12px;background:#f4f7fb}.adminDetailPanel>b{display:block;margin-bottom:10px;color:#102d59}.adminDetailButtons{display:flex;gap:10px;flex-wrap:wrap}.adminDetailButtons button{min-height:42px}
 .detailsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .detailsGrid div{background:#f3f6fa;border-radius:8px;padding:9px;font-size:13px}
 .detailsGrid b{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
@@ -238,12 +238,11 @@ function goToPage(n){currentPage=n;render();window.scrollTo({top:0,behavior:"smo
 function openPropertyDetails(id){
   const p=properties.find(x=>String(x.id)===String(id));if(!p)return;
   $("detailsTitle").textContent=p.title||"Property Details";
-  const fields=[["Property ID",p.property_code||"Pending"],["Property Type",p.type||"—"],["Location",p.location||"—"],["Area",p.area||"—"],["Price",p.price||"On request"],["Facing",p.facing||"—"],["Car Parking",p.car_parking||"—"],["Lift",p.lift||"—"],["UDS",p.uds||"—"],["Age of Construction",p.construction_age||"—"],["Status",p.status||"Available"]];
-  $("detailsContent").innerHTML='<div class="detailsGrid">'+fields.map(([k,v])=>`<div><b>${safe(k)}</b>${safe(v)}</div>`).join("")+'</div>'+(p.description?`<h3>Description</h3><p>${safe(p.description)}</p>`:"")+(p.map_url?`<p><a href="${safe(p.map_url)}" target="_blank" rel="noopener">View on Google Maps</a></p>`:"")+(p.video_path?'<p>▶ Property video available in gallery</p>':"");
+  const fields=[["Property ID",p.property_code||"Pending"],["Property Type",p.type||"—"],["Location",p.location||"—"],["Area",p.area||"—"],["Price",p.price||"On request"],["Facing",p.facing||"—"],["Car Parking",p.car_parking||"—"],["Lift",p.lift||"—"],["UDS",p.uds||"—"],["Age of Construction",p.construction_age||"—"]];
+  $("detailsContent").innerHTML='<div class="detailsGrid">'+fields.map(([k,v])=>`<div><b>${safe(k)}</b>${safe(v)}</div>`).join("")+'</div>'+(p.description?`<h3>Description</h3><p>${safe(p.description)}</p>`:"")+(p.map_url?`<p><a href="${safe(p.map_url)}" target="_blank" rel="noopener">View on Google Maps</a></p>`:"")+(p.video_path?'<p>▶ Property video available in gallery</p>':"")+(isAdmin?`<div class="adminDetailPanel"><b>Admin Controls</b><div class="adminDetailButtons"><button class="light" type="button" onclick="editProperty('${p.id}');$('propertyDetailsDialog').close()">Edit Property</button><button class="danger" type="button" onclick="deleteProperty('${p.id}');$('propertyDetailsDialog').close()">Delete Property</button></div></div>`:"");
   const actions=[];
   if((Array.isArray(p.photos)&&p.photos.length)||p.video_path)actions.push(`<button class="light" type="button" onclick="openPropertyGallery('${p.id}');$('propertyDetailsDialog').close()">View Photos / Video</button>`);
   actions.push(`<button class="blue" type="button" onclick="sendWhatsAppEnquiry('${p.id}')">WhatsApp Enquiry</button>`);
-  if(isAdmin)actions.push(`<button class="light" type="button" onclick="editProperty('${p.id}');$('propertyDetailsDialog').close()">Edit Property</button><button class="danger" type="button" onclick="deleteProperty('${p.id}');$('propertyDetailsDialog').close()">Delete Property</button>`);
   $("detailsActions").innerHTML=actions.join("");
   $("propertyDetailsDialog").showModal();
 }
