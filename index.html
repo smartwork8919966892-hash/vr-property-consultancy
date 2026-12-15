@@ -152,7 +152,7 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 }
 
 
-.existingVideoControl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f5f8fc}
+.existingVideoControl{align-items:center;justify-content:space-between;gap:10px;margin-top:9px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f5f8fc}
 .existingVideoControl .videoSavedLabel{font-size:13px;color:#26364d;font-weight:700;min-width:0}
 .existingVideoControl button{flex:0 0 auto}
 
@@ -242,7 +242,7 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 <input id="mapUrl" class="full" type="url" placeholder="Google Maps link (optional)">
 <textarea id="description" class="full" placeholder="Property description / details"></textarea>
 <div class="full"><label for="photos"><b>Property photos</b></label><input id="photos" type="file" accept="image/*" multiple style="display:block;width:100%;margin-top:8px"><div id="photoHelp" class="help">Select up to 5 property photos. Existing photos are kept when editing.</div><div id="existingPhotoList" class="existingPhotoList"></div></div>
-<div class="full"><label for="propertyVideo"><b>Property video (one video)</b></label><input id="propertyVideo" type="file" accept="video/*" style="display:block;width:100%;margin-top:8px"><div id="videoHelp" class="help">Optional: upload one short property walkthrough video. A newly selected video replaces the previous video.</div><div id="existingVideoControl" class="existingVideoControl hidden"></div></div>
+<div class="full"><label for="propertyVideo"><b>Property video (one video)</b></label><input id="propertyVideo" type="file" accept="video/*" style="display:block;width:100%;margin-top:8px"><div id="videoHelp" class="help">Optional: upload one short property walkthrough video. A newly selected video replaces the previous video.</div><div id="existingVideoControl" class="existingVideoControl" style="display:none"></div></div>
 <div id="propertyMessage" class="status full hidden"></div>
 <div class="modalfoot full"><button type="button" class="light" onclick="propertyDialog.close()">Cancel</button><button class="blue">Save Property</button></div>
 </form></div></dialog>
@@ -560,23 +560,29 @@ function removeExistingPhoto(index){
 function renderExistingVideo(){
   const host=$("existingVideoControl");
   if(!host)return;
-  host.innerHTML="";
-  host.classList.toggle("hidden",!editingVideoPath);
-  if(!editingVideoPath)return;
-  const label=document.createElement("span");label.className="videoSavedLabel";label.textContent="✓ Existing property video saved";
-  const btn=document.createElement("button");btn.type="button";btn.className="danger";btn.textContent="Remove Video";btn.onclick=removeExistingVideo;
+  host.replaceChildren();
+  if(!editingVideoPath){host.style.display="none";return;}
+  const label=document.createElement("span");
+  label.className="videoSavedLabel";
+  label.textContent="✓ Existing property video is saved";
+  const btn=document.createElement("button");
+  btn.type="button";
+  btn.className="danger";
+  btn.textContent="Remove Video";
+  btn.addEventListener("click",removeExistingVideo);
   host.append(label,btn);
+  host.style.display="flex";
 }
 function removeExistingVideo(){
   if(!isAdmin||!editingVideoPath)return;
   if(!confirm("Remove the saved property video?"))return;
   editingVideoPath=null;
   $("propertyVideo").value="";
-  $("videoHelp").textContent="Existing video removed. You may upload a replacement video if needed.";
+  $("videoHelp").textContent="Existing video marked for removal. Press Save Property to confirm.";
   renderExistingVideo();
 }
 function openProperty(){
-  $("propertyForm").reset();$("editId").value="";editingPhotoPaths=[];removedPhotoPaths=[];editingVideoPath=null;$("existingPhotoList").innerHTML="";renderExistingVideo();$("propertyCodeDisplay").value="Generated automatically after saving";$("propertyVideo").value="";$("propertyHeading").textContent="Add Property";$("photoHelp").textContent="Select up to 5 property photos. Photos will upload to the Supabase property-photos bucket.";$("videoHelp").textContent="Optional: upload one short property walkthrough video.";clearMsg("propertyMessage");$("propertyDialog").showModal();
+  $("propertyForm").reset();$("editId").value="";editingPhotoPaths=[];removedPhotoPaths=[];editingVideoPath=null;renderExistingVideo();$("existingPhotoList").innerHTML="";$("propertyCodeDisplay").value="Generated automatically after saving";$("propertyVideo").value="";$("propertyHeading").textContent="Add Property";$("photoHelp").textContent="Select up to 5 property photos. Photos will upload to the Supabase property-photos bucket.";$("videoHelp").textContent="Optional: upload one short property walkthrough video.";clearMsg("propertyMessage");$("propertyDialog").showModal();
 }
 function editProperty(id){
   const p=properties.find(x=>String(x.id)===String(id));if(!p)return;
