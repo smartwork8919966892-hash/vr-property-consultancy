@@ -19,6 +19,16 @@ button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;pad
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.property{overflow:hidden}.cover{height:190px;background:#e8edf4;display:flex;align-items:center;justify-content:center;color:#778399;overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover}.body{padding:15px}.body h3{margin:0 0 8px;font-size:18px}.meta{font-size:13px;color:var(--muted);line-height:1.8}.pill{display:inline-block;margin-top:9px;background:#eaf2fb;color:var(--navy);padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800}.actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.actions button{font-size:12px;padding:8px 10px}.empty{padding:45px 18px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #cbd5e1;border-radius:15px;grid-column:1/-1}
 .adminbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0;padding:13px 15px;background:#eaf4ee;border:1px solid #cde8d5;border-radius:12px;color:#155b35}.hidden{display:none!important}
 dialog{border:0;border-radius:18px;width:min(680px,94vw);padding:0;box-shadow:0 25px 80px #0005}dialog::backdrop{background:#09111dcc}.modal{padding:22px}.modal h2{margin:0 0 16px}.form{display:grid;grid-template-columns:1fr 1fr;gap:11px}.form .full{grid-column:1/-1}.form textarea{min-height:90px;resize:vertical}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}.help{font-size:12px;color:var(--muted);line-height:1.5}.status{padding:10px 12px;border-radius:9px;background:#f1f5f9;color:#475467;margin:12px 0;font-size:13px}.status.error{background:#fff0f0;color:#b42318}.status.ok{background:#eaf4ee;color:#155b35}
+#enquirySection{margin:28px 0 36px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 4px 16px #17203308}
+.enquiryIntro h2{margin:0 0 6px;color:var(--navy);font-size:25px}.enquiryIntro p{margin:0 0 18px;color:var(--muted)}
+.enquiryForm{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.enquiryForm input,.enquiryForm select,.enquiryForm textarea{width:100%;border:1px solid #d7dee8;border-radius:10px;padding:12px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+.enquiryForm textarea{min-height:105px;resize:vertical}.enquiryForm .full{grid-column:1/-1}
+.enquiryForm button{justify-self:start;min-width:170px}
+#adminEnquiries{margin:20px 0;background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px}
+.enquiryItem{border-top:1px solid var(--line);padding:13px 0}.enquiryItem:first-child{border-top:0}
+.enquiryItem h4{margin:0 0 5px;color:var(--navy)}.enquiryItem p{margin:3px 0;color:var(--muted);font-size:13px}
+@media(max-width:560px){.enquiryForm{grid-template-columns:1fr}.enquiryForm .full{grid-column:auto}}
 footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.top{align-items:flex-start}.brand strong{font-size:19px}.hero{display:block;padding:19px}.hero .tag{display:block;margin-top:12px}.stats{grid-template-columns:repeat(3,1fr);gap:7px}.stat{padding:11px}.stat b{font-size:20px}.stat span{font-size:11px}.grid{grid-template-columns:1fr}.form{grid-template-columns:1fr}.form .full{grid-column:auto}.toolbar .search{min-width:100%}}
@@ -66,7 +76,7 @@ $("year").textContent = new Date().getFullYear();
 function safe(s){return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function msg(id,text,kind=""){const el=$(id);el.textContent=text;el.className="status full"+(kind?" "+kind:"");el.classList.remove("hidden");}
 function clearMsg(id){$(id).classList.add("hidden");}
-function setAdmin(on){isAdmin=on;$("loginBtn").classList.toggle("hidden",on);$("logoutBtn").classList.toggle("hidden",!on);$("adminBar").classList.toggle("hidden",!on);render();}
+function setAdmin(on){isAdmin=on;$("loginBtn").classList.toggle("hidden",on);$("logoutBtn").classList.toggle("hidden",!on);$("adminBar").classList.toggle("hidden",!on);$("adminEnquiries").classList.toggle("hidden",!on);render();if(on)loadEnquiries();}
 function publicPhoto(path){if(/^https?:\/\//i.test(path))return path;return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;}
 async function loadProperties(){
   $("grid").innerHTML='<div class="empty">Loading properties…</div>';
@@ -85,6 +95,61 @@ function render(){
     return `<article class="property"><div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}">`:"Property photos coming soon"}</div><div class="body"><h3>${safe(p.title)}</h3><div class="meta">📍 ${safe(p.location||"—")}<br>📐 ${safe(p.area||"—")}<br>💰 ${safe(p.price||"Price on request")}<br>🧭 ${safe(p.facing||"—")}</div><span class="pill">${safe(p.status||"Available")}</span>${p.description?`<p class="meta">${safe(p.description)}</p>`:""}${p.map_url?`<p><a href="${safe(p.map_url)}" target="_blank" rel="noopener">View on Google Maps</a></p>`:""}${isAdmin?`<div class="actions"><button class="light" onclick="editProperty('${p.id}')">Edit</button><button class="danger" onclick="deleteProperty('${p.id}')">Delete</button></div>`:""}</div></article>`;
   }).join("");
 }
+
+async function loadEnquiries(){
+  if(!isAdmin)return;
+  $("enquiryList").innerHTML='<div class="empty">Loading enquiries…</div>';
+  const {data,error}=await db.from("enquiries").select("*").order("created_at",{ascending:false});
+  if(error){
+    $("enquiryList").innerHTML='<div class="status error">Could not load enquiries. Please run the supplied enquiries_setup.sql in Supabase SQL Editor. '+safe(error.message)+'</div>';
+    return;
+  }
+  if(!data.length){$("enquiryList").innerHTML='<div class="empty">No customer enquiries yet.</div>';return;}
+  $("enquiryList").innerHTML=data.map(e=>`<article class="enquiryItem">
+    <h4>${safe(e.name)} · ${safe(e.phone)}</h4>
+    <p>${safe(e.email||"No email")} · ${safe(e.property_type||"Any property type")}</p>
+    <p>Preferred location: ${safe(e.location||"Not specified")}</p>
+    <p>${safe(e.message||"No additional message")}</p>
+    <p>Received: ${safe(new Date(e.created_at).toLocaleString())}</p>
+    <button class="danger" type="button" onclick="deleteEnquiry('${e.id}')">Delete enquiry</button>
+  </article>`).join("");
+}
+async function deleteEnquiry(id){
+  if(!confirm("Delete this customer enquiry?"))return;
+  const {error}=await db.from("enquiries").delete().eq("id",id);
+  if(error){alert("Could not delete enquiry: "+error.message);return;}
+  await loadEnquiries();
+}
+$("customerEnquiryForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const button=$("enquirySubmit");
+  button.disabled=true;button.textContent="Submitting…";
+  $("enquiryMessage").className="status full";
+  $("enquiryMessage").textContent="Please wait…";
+  const payload={
+    name:$("customerName").value.trim(),
+    phone:$("customerPhone").value.trim(),
+    email:$("customerEmail").value.trim()||null,
+    property_type:$("customerType").value||null,
+    location:$("customerLocation").value.trim()||null,
+    message:$("customerMessage").value.trim()||null
+  };
+  try{
+    const {error}=await db.from("enquiries").insert(payload);
+    if(error)throw error;
+    $("customerEnquiryForm").reset();
+    $("enquiryMessage").className="status full ok";
+    $("enquiryMessage").textContent="Thank you! Your enquiry has been submitted successfully. VR Property Consultancy will contact you soon.";
+    if(isAdmin)await loadEnquiries();
+  }catch(err){
+    $("enquiryMessage").className="status full error";
+    $("enquiryMessage").textContent="Sorry, your enquiry could not be submitted. Please try again later.";
+    console.error("Enquiry submission failed:",err);
+  }finally{
+    button.disabled=false;button.textContent="Submit Enquiry";
+  }
+});
+
 function openLogin(){clearMsg("loginMessage");$("loginDialog").showModal();}
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();clearMsg("loginMessage");
