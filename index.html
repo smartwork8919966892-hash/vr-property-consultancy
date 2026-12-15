@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -124,8 +123,23 @@ function render(){
   $("grid").innerHTML=rows.map(p=>{
     const photos=Array.isArray(p.photos)?p.photos:[];
     const first=photos[0]?publicPhoto(photos[0]):"";
-    return `<article class="property"><div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}">`:"Property photos coming soon"}</div><div class="body"><h3>${safe(p.title)}</h3><div class="meta">📍 ${safe(p.location||"—")}<br>📐 ${safe(p.area||"—")}<br>💰 ${safe(p.price||"Price on request")}<br>🧭 ${safe(p.facing||"—")}</div><span class="pill">${safe(p.status||"Available")}</span>${p.description?`<p class="meta">${safe(p.description)}</p>`:""}${p.map_url?`<p><a href="${safe(p.map_url)}" target="_blank" rel="noopener">View on Google Maps</a></p>`:""}${isAdmin?`<div class="actions"><button class="light" onclick="editProperty('${p.id}')">Edit</button><button class="danger" onclick="deleteProperty('${p.id}')">Delete</button></div>`:""}</div></article>`;
+    return `<article class="property"><div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}">`:"Property photos coming soon"}</div><div class="body"><h3>${safe(p.title)}</h3><div class="meta">📍 ${safe(p.location||"—")}<br>📐 ${safe(p.area||"—")}<br>💰 ${safe(p.price||"Price on request")}<br>🧭 ${safe(p.facing||"—")}</div><span class="pill">${safe(p.status||"Available")}</span>${p.description?`<p class="meta">${safe(p.description)}</p>`:""}${p.map_url?`<p><a href="${safe(p.map_url)}" target="_blank" rel="noopener">View on Google Maps</a></p>`:""}<div class="actions"><button class="light" type="button" onclick="sendWhatsAppEnquiry('${p.id}')">WhatsApp Enquiry</button>${isAdmin?`<button class="light" onclick="editProperty('${p.id}')">Edit</button><button class="danger" onclick="deleteProperty('${p.id}')">Delete</button>`:""}</div></div></article>`;
   }).join("");
+}
+
+function sendWhatsAppEnquiry(id){
+  const p=properties.find(x=>String(x.id)===String(id));
+  if(!p)return;
+  const lines=[
+    "Hello VR Property Consultancy, I am interested in this property:",
+    "Property: "+(p.title||"Not specified"),
+    "Type: "+(p.type||"Not specified"),
+    "Location: "+(p.location||"Not specified"),
+    "Price: "+(p.price||"Please share price details"),
+    "Please contact me with more information."
+  ];
+  const url="https://wa.me/918919966892?text="+encodeURIComponent(lines.join("\n"));
+  window.open(url,"_blank","noopener,noreferrer");
 }
 
 async function loadEnquiries(){
