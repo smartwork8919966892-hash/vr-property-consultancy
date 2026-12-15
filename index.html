@@ -97,6 +97,36 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
  .whatsappBtn{width:30px;height:29px;padding:3px!important}
  .compactActions button{font-size:9px;padding:6px}
 }
+
+/* Full-width property image card layout */
+.property{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;align-items:stretch!important;background:#dce5f1!important;border:1px solid #d6e0ee!important;border-radius:16px!important;overflow:hidden!important;box-shadow:none!important}
+.cardTopline{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 12px 8px;background:#dce5f1;min-width:0}
+.cardLocation{font-size:14px;font-weight:900;text-transform:uppercase;color:#102d59;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cardTopline .propertyCode{margin:0;flex:0 0 auto;font-size:10px;padding:5px 7px}
+.property .cover{display:block;flex:0 0 auto;width:100%!important;height:clamp(180px,48vw,260px)!important;min-height:0!important;background:#dce5f1;overflow:hidden}
+.property .cover img{display:block;width:100%!important;height:100%!important;object-fit:cover;cursor:zoom-in}
+.cardFooter{display:flex;flex-direction:column;gap:9px;width:100%;padding:10px 12px 12px;background:#dce5f1}
+.cardFactsRow{display:flex;align-items:center;justify-content:flex-start;gap:12px;flex-wrap:wrap;min-width:0}
+.cardFactsRow .facingText,.cardFactsRow .priceText{font-size:13px;font-weight:800;color:#26364d;white-space:nowrap}
+.cardFactsRow .pill{margin:0;font-size:9px;padding:4px 7px}
+.property .compactActions{display:flex;align-items:center;gap:9px;flex-wrap:nowrap;margin:0;min-width:0}
+.property .detailsBtn{min-height:38px;padding:8px 15px;font-size:12px;flex:0 0 auto}
+.property .whatsappBtn{width:40px;height:38px;padding:5px!important;flex:0 0 40px}
+.property .waLogo{width:27px;height:27px;flex:0 0 27px}
+@media(max-width:600px){
+ .cardTopline{padding:9px 10px 7px}
+ .cardLocation{font-size:13px}
+ .cardTopline .propertyCode{font-size:9px;padding:4px 6px}
+ .property .cover{height:clamp(190px,62vw,250px)!important}
+ .cardFooter{padding:9px 10px 11px;gap:8px}
+ .cardFactsRow{gap:10px}
+ .cardFactsRow .facingText,.cardFactsRow .priceText{font-size:12px}
+}
+@media(max-width:360px){
+ .cardLocation{font-size:12px}
+ .cardFactsRow .facingText,.cardFactsRow .priceText{font-size:11px}
+}
+
 </style>
 </head>
 <body>
@@ -284,18 +314,23 @@ function render(){
     const first=photos[0]?publicPhoto(photos[0]):"";
     const statusClass=(p.status||"Available")==="Sold"?"sold":(p.status||"Available")==="Under Discussion"?"discussion":(p.status||"Available")==="On Hold"?"hold":"available";
     return `<article class="property">
+      <div class="cardTopline">
+        <strong class="cardLocation">📍 ${safe(p.location||"—")}</strong>
+        <span class="propertyCode">ID: ${safe(p.property_code||"Pending")}</span>
+      </div>
       <div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}" loading="lazy" onclick="openPropertyGallery('${p.id}')" title="View photos">`:"Property photos coming soon"}${photos.length>1?`<span class="photoCount">＋${photos.length-1}</span>`:""}</div>
-      <div class="body">
-        <div class="propertyCode">ID: ${safe(p.property_code||"Pending")}</div><h3>${safe(p.title)}</h3>
-        <div class="meta propertyFacts"><span class="locationText">📍 ${safe(p.location||"—")}</span><div class="secondaryFacts"><span class="facingText">${safe(p.facing||"—")}</span><span class="priceText">💰 ${safe(p.price||"Price on request")}</span></div></div>
-        <div class="cardBottom">
+      <div class="cardFooter">
+        <div class="cardFactsRow">
+          <span class="facingText">${safe(p.facing||"—")}</span>
+          <span class="priceText">💰 ${safe(p.price||"Price on request")}</span>
           <span class="pill ${statusClass}">${safe(p.status||"Available")}</span>
-          <div class="compactActions">
-            <button class="light detailsBtn" type="button" onclick="openPropertyDetails('${p.id}')">View Details</button>
-            <button class="light whatsappBtn" type="button" onclick="sendWhatsAppEnquiry('${p.id}')" aria-label="WhatsApp Enquiry" title="WhatsApp Enquiry"><svg class="waLogo" viewBox="0 0 32 32" aria-hidden="true"><path fill="#25D366" d="M16 2.7A13.1 13.1 0 0 0 4.7 22.4L3 29l6.8-1.8A13.1 13.1 0 1 0 16 2.7Z"/><path fill="#fff" d="M23.3 19.2c-.4-.2-2.2-1.1-2.6-1.2-.3-.1-.6-.2-.8.2-.3.4-1 1.2-1.2 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.6.1-.2 0-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.5-.3.4-1.2 1.2-1.2 3s1.3 3.5 1.5 3.8c.2.2 2.5 3.9 6.1 5.4.9.4 1.6.6 2.1.7.9.3 1.7.2 2.3.1.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.5Z"/></svg></button>
-          </div>
         </div>
-      </div></article>`;
+        <div class="compactActions">
+          <button class="light detailsBtn" type="button" onclick="openPropertyDetails('${p.id}')">View Details</button>
+          <button class="light whatsappBtn" type="button" onclick="sendWhatsAppEnquiry('${p.id}')" aria-label="WhatsApp Enquiry" title="WhatsApp Enquiry"><svg class="waLogo" viewBox="0 0 32 32" aria-hidden="true"><path fill="#25D366" d="M16 2.7A13.1 13.1 0 0 0 4.7 22.4L3 29l6.8-1.8A13.1 13.1 0 1 0 16 2.7Z"/><path fill="#fff" d="M23.3 19.2c-.4-.2-2.2-1.1-2.6-1.2-.3-.1-.6-.2-.8.2-.3.4-1 1.2-1.2 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.6.1-.2 0-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.5-.3.4-1.2 1.2-1.2 3s1.3 3.5 1.5 3.8c.2.2 2.5 3.9 6.1 5.4.9.4 1.6.6 2.1.7.9.3 1.7.2 2.3.1.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.5Z"/></svg></button>
+        </div>
+      </div>
+    </article>`;
   }).join("");
   renderPagination(rows.length,pages);
 }
