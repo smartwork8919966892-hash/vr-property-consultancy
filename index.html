@@ -46,12 +46,12 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 .property{display:flex;flex-direction:row;align-items:stretch;height:168px;min-height:0;background:#dce5f1;border:0;border-radius:18px;overflow:hidden;box-shadow:none}
 .cover{flex:0 0 48%;width:48%;height:168px;min-height:0;background:#dce5f1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .cover img{width:100%;height:100%;min-height:0;object-fit:cover;cursor:zoom-in}
-.body{flex:1;min-width:0;padding:9px 12px;display:flex;flex-direction:column;justify-content:center}
+.body{flex:1;min-width:0;padding:9px 12px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left}
 .propertyCode{font-size:10px;margin:0 0 5px;padding:3px 7px;align-self:flex-start}
 .body h3{font-size:18px;line-height:1.12;margin:0 0 6px}
-.propertyFacts{display:flex;flex-direction:column;gap:2px;margin:0;font-size:12px;line-height:1.2}
-.propertyFacts span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cardBottom{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;margin-top:6px}
+.propertyFacts{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;gap:3px;margin:0;font-size:12px;line-height:1.25}
+.propertyFacts span{display:block;width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cardBottom{display:flex;flex-direction:column;align-items:flex-start;align-self:flex-start;text-align:left;gap:5px;min-width:0;margin-top:6px}
 .property .pill{margin:0;align-self:flex-start;font-size:9px;padding:5px 7px;flex:0 0 auto}
 .propertyDescription{display:none}
 .compactActions{display:flex;flex-direction:row;align-items:center;gap:5px;flex-wrap:nowrap;margin:0;min-width:0}
@@ -73,12 +73,12 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
  .grid{grid-template-columns:1fr;gap:12px}
  .property{height:148px;min-height:0;border-radius:16px}
  .cover{flex:0 0 52%;width:52%;height:148px;min-height:0}
- .body{padding:7px 8px}
+ .body{padding:8px 10px;align-items:flex-start;text-align:left}
  .body h3{font-size:16px;margin-bottom:5px}
  .propertyCode{font-size:9px;padding:3px 5px;margin-bottom:4px}
- .propertyFacts{font-size:12px;gap:3px;line-height:1.25}
+ .propertyFacts{font-size:12px;gap:3px;line-height:1.25;align-items:flex-start;text-align:left}
  .propertyFacts .locationText{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.2px;color:#172033}
- .propertyFacts .facingText,.propertyFacts .priceText{font-size:12px;font-weight:600}
+ .propertyFacts .facingText,.propertyFacts .priceText{font-size:12px;font-weight:700;color:#26364d;text-align:left}
  .cardBottom{gap:5px;margin-top:7px}
  .property .pill{font-size:8px;padding:5px 6px}
  .compactActions{gap:4px}
@@ -87,11 +87,11 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 @media(max-width:380px){
  .property{height:138px}
  .cover{height:138px}
- .body{padding:6px}
+ .body{padding:7px 8px;align-items:flex-start;text-align:left}
  .body h3{font-size:15px}
- .propertyFacts{font-size:11px;gap:2px;line-height:1.2}
+ .propertyFacts{font-size:11px;gap:2px;line-height:1.2;align-items:flex-start;text-align:left}
  .propertyFacts .locationText{font-size:11px;font-weight:900;text-transform:uppercase}
- .propertyFacts .facingText,.propertyFacts .priceText{font-size:11px;font-weight:600}
+ .propertyFacts .facingText,.propertyFacts .priceText{font-size:11px;font-weight:700;color:#26364d;text-align:left}
  .waFull{display:none}
  .waIcon{display:inline}
  .whatsappBtn{width:30px;height:29px;padding:3px!important}
