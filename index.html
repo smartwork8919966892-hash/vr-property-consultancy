@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,7 +17,7 @@ button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;pad
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat,.property,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 16px #17203308}.stat{padding:16px}.stat b{display:block;font-size:25px;color:var(--navy)}.stat span{font-size:13px;color:var(--muted)}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar input,.toolbar select,.form input,.form select,.form textarea{border:1px solid #d7dee8;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);min-width:0}.search{flex:1;min-width:220px}
 .categories{display:flex;gap:8px;overflow:auto;padding:3px 0 12px}.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 13px;border-radius:99px;font-size:13px}.chip.active{background:var(--navy);color:white}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.property{overflow:hidden}.cover{height:190px;background:#e8edf4;display:flex;align-items:center;justify-content:center;color:#778399;overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover}.body{padding:15px}.body h3{margin:0 0 8px;font-size:18px}.meta{font-size:13px;color:var(--muted);line-height:1.8}.pill{display:inline-block;margin-top:9px;background:#eaf2fb;color:var(--navy);padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800}.actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.actions button{font-size:12px;padding:8px 10px}.empty{padding:45px 18px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #cbd5e1;border-radius:15px;grid-column:1/-1}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.property{overflow:hidden}.cover{height:190px;background:#e8edf4;display:flex;align-items:center;justify-content:center;color:#778399;overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}.photoViewer{width:min(96vw,1200px);height:min(94vh,900px);max-width:96vw;max-height:94vh;padding:44px 12px 12px;background:#07111f;border:0;border-radius:14px;overflow:hidden}.photoViewer::backdrop{background:#000e}.photoViewer img{display:block;width:100%;height:100%;max-height:calc(94vh - 112px);object-fit:contain}.galleryStage{height:calc(100% - 54px);display:flex;align-items:center;justify-content:center;gap:8px}.galleryStage img{max-width:calc(100% - 90px);height:100%;object-fit:contain}.galleryNav{background:#ffffff18;color:white;font-size:24px;padding:10px 14px}.galleryBottom{height:48px;display:flex;align-items:center;justify-content:center;gap:12px;color:white}.galleryThumbs{display:flex;gap:6px;overflow-x:auto;max-width:70%;}.galleryThumbs img{width:48px;height:36px;object-fit:cover;border:2px solid transparent;border-radius:5px;cursor:pointer}.galleryThumbs img.active{border-color:white}.galleryVideo{max-width:100%;max-height:100%;background:#000}.cover .photoCount{position:absolute;bottom:8px;right:8px;background:#07111fbb;color:white;border-radius:20px;padding:5px 9px;font-size:12px}.cover{position:relative}.photoViewerClose{position:absolute;right:10px;top:8px;background:#fff;color:#102d59;font-size:22px;line-height:1;padding:7px 12px;z-index:2}.body{padding:15px}.body h3{margin:0 0 8px;font-size:18px}.meta{font-size:13px;color:var(--muted);line-height:1.8}.pill{display:inline-block;margin-top:9px;background:#eaf2fb;color:var(--navy);padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800}.actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.actions button{font-size:12px;padding:8px 10px}.empty{padding:45px 18px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #cbd5e1;border-radius:15px;grid-column:1/-1}
 .adminbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0;padding:13px 15px;background:#eaf4ee;border:1px solid #cde8d5;border-radius:12px;color:#155b35}.hidden{display:none!important}
 dialog{border:0;border-radius:18px;width:min(680px,94vw);padding:0;box-shadow:0 25px 80px #0005}dialog::backdrop{background:#09111dcc}.modal{padding:22px}.modal h2{margin:0 0 16px}.form{display:grid;grid-template-columns:1fr 1fr;gap:11px}.form .full{grid-column:1/-1}.form textarea{min-height:90px;resize:vertical}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}.help{font-size:12px;color:var(--muted);line-height:1.5}.status{padding:10px 12px;border-radius:9px;background:#f1f5f9;color:#475467;margin:12px 0;font-size:13px}.status.error{background:#fff0f0;color:#b42318}.status.ok{background:#eaf4ee;color:#155b35}
 #enquirySection{margin:28px 0 36px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 4px 16px #17203308}
@@ -78,6 +79,12 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 
 <dialog id="loginDialog"><div class="modal"><h2>Admin Login</h2><form id="loginForm" class="form"><input class="full" id="email" type="email" placeholder="Admin email" required><input class="full" id="password" type="password" placeholder="Password" required><div id="loginMessage" class="status full hidden"></div><div class="modalfoot full"><button type="button" class="light" onclick="loginDialog.close()">Cancel</button><button class="blue">Login</button></div></form></div></dialog>
 
+<dialog id="photoViewer" class="photoViewer" onclick="if(event.target===this)closeGallery()">
+<button class="photoViewerClose" type="button" aria-label="Close gallery" onclick="closeGallery()">×</button>
+<div class="galleryStage"><button class="galleryNav" type="button" onclick="galleryMove(-1)">‹</button><div id="galleryMedia" style="height:100%;flex:1;display:flex;align-items:center;justify-content:center"><img id="fullPropertyPhoto" alt="Full-size property photo"></div><button class="galleryNav" type="button" onclick="galleryMove(1)">›</button></div>
+<div class="galleryBottom"><span id="galleryCounter"></span><div id="galleryThumbs" class="galleryThumbs"></div><button id="galleryVideoButton" class="light hidden" type="button" onclick="showPropertyVideo()">▶ Video</button></div>
+</dialog>
+
 <dialog id="propertyDialog"><div class="modal"><h2 id="propertyHeading">Add Property</h2><form id="propertyForm" class="form">
 <input type="hidden" id="editId">
 <input id="title" class="full" placeholder="Property title" required>
@@ -89,7 +96,8 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 <input id="facing" placeholder="Facing (optional)">
 <input id="mapUrl" class="full" type="url" placeholder="Google Maps link (optional)">
 <textarea id="description" class="full" placeholder="Property description / details"></textarea>
-<div class="full"><label for="photos"><b>Property photos</b></label><input id="photos" type="file" accept="image/*" multiple style="display:block;width:100%;margin-top:8px"><div id="photoHelp" class="help">Select clear property photos. Photos will upload to the Supabase property-photos bucket.</div></div>
+<div class="full"><label for="photos"><b>Property photos</b></label><input id="photos" type="file" accept="image/*" multiple style="display:block;width:100%;margin-top:8px"><div id="photoHelp" class="help">Select up to 5 property photos. Existing photos are kept when editing.</div></div>
+<div class="full"><label for="propertyVideo"><b>Property video (one video)</b></label><input id="propertyVideo" type="file" accept="video/*" style="display:block;width:100%;margin-top:8px"><div id="videoHelp" class="help">Optional: upload one short property walkthrough video. A newly selected video replaces the previous video.</div></div>
 <div id="propertyMessage" class="status full hidden"></div>
 <div class="modalfoot full"><button type="button" class="light" onclick="propertyDialog.close()">Cancel</button><button class="blue">Save Property</button></div>
 </form></div></dialog>
@@ -99,6 +107,8 @@ const SUPABASE_URL = "https://cpcliazuenffwaqvlgaz.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_6j9i8K1ub-F5EozsdFxJ4A_Bw_UBBG0";
 const TABLE = "properties";
 const BUCKET = "property-photos";
+const VIDEO_BUCKET = "property-videos";
+let galleryItems = [], galleryIndex = 0, galleryVideoPath = null;
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let properties = [], isAdmin = false, category = "";
 const $ = id => document.getElementById(id);
@@ -123,9 +133,33 @@ function render(){
   $("grid").innerHTML=rows.map(p=>{
     const photos=Array.isArray(p.photos)?p.photos:[];
     const first=photos[0]?publicPhoto(photos[0]):"";
-    return `<article class="property"><div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}">`:"Property photos coming soon"}</div><div class="body"><h3>${safe(p.title)}</h3><div class="meta">📍 ${safe(p.location||"—")}<br>📐 ${safe(p.area||"—")}<br>💰 ${safe(p.price||"Price on request")}<br>🧭 ${safe(p.facing||"—")}</div><span class="pill">${safe(p.status||"Available")}</span>${p.description?`<p class="meta">${safe(p.description)}</p>`:""}${p.map_url?`<p><a href="${safe(p.map_url)}" target="_blank" rel="noopener">View on Google Maps</a></p>`:""}<div class="actions"><button class="light" type="button" onclick="sendWhatsAppEnquiry('${p.id}')">WhatsApp Enquiry</button>${isAdmin?`<button class="light" onclick="editProperty('${p.id}')">Edit</button><button class="danger" onclick="deleteProperty('${p.id}')">Delete</button>`:""}</div></div></article>`;
+    const videoPath=p.video_path||"";
+    return `<article class="property"><div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}" loading="lazy" onclick="openPropertyGallery('${p.id}')" title="Tap to view full photo gallery">${photos.length>1?`<span class="photoCount">＋${photos.length-1} photos</span>`:""}`:"Property photos coming soon"}</div><div class="body"><h3>${safe(p.title)}</h3><div class="meta">📍 ${safe(p.location||"—")}<br>📐 ${safe(p.area||"—")}<br>💰 ${safe(p.price||"Price on request")}<br>🧭 ${safe(p.facing||"—")}</div><span class="pill">${safe(p.status||"Available")}</span>${p.description?`<p class="meta">${safe(p.description)}</p>`:""}${videoPath?`<p class="meta">▶ Property video available in gallery</p>`:""}${p.map_url?`<p><a href="${safe(p.map_url)}" target="_blank" rel="noopener">View on Google Maps</a></p>`:""}<div class="actions">${photos.length||videoPath?`<button class="light" type="button" onclick="openPropertyGallery('${p.id}')">View Photos / Video</button>`:""}<button class="light" type="button" onclick="sendWhatsAppEnquiry('${p.id}')">WhatsApp Enquiry</button>${isAdmin?`<button class="light" onclick="editProperty('${p.id}')">Edit</button><button class="danger" onclick="deleteProperty('${p.id}')">Delete</button>`:""}</div></div></article>`;
   }).join("");
 }
+
+function openPropertyGallery(id){
+  const p=properties.find(x=>String(x.id)===String(id));if(!p)return;
+  galleryItems=(Array.isArray(p.photos)?p.photos:[]).map(publicPhoto);galleryIndex=0;galleryVideoPath=p.video_path||null;
+  if(!galleryItems.length&&!galleryVideoPath)return;
+  renderGallery();$("galleryVideoButton").classList.toggle("hidden",!galleryVideoPath);$("photoViewer").showModal();
+}
+function renderGallery(){
+  const host=$("galleryMedia");host.innerHTML="";
+  if(galleryIndex===-1&&galleryVideoPath){const v=document.createElement("video");v.className="galleryVideo";v.controls=true;v.playsInline=true;v.src=db.storage.from(VIDEO_BUCKET).getPublicUrl(galleryVideoPath).data.publicUrl;host.appendChild(v);$("galleryCounter").textContent="Property video";}
+  else if(galleryItems.length){const img=document.createElement("img");img.src=galleryItems[galleryIndex];img.alt="Property photo "+(galleryIndex+1);host.appendChild(img);$("galleryCounter").textContent=(galleryIndex+1)+" / "+galleryItems.length;}
+  const thumbs=$("galleryThumbs");thumbs.innerHTML="";
+  galleryItems.forEach((src,i)=>{const im=document.createElement("img");im.src=src;im.alt="Photo "+(i+1);im.className=i===galleryIndex?"active":"";im.onclick=()=>{galleryIndex=i;renderGallery();};thumbs.appendChild(im);});
+}
+function galleryMove(step){if(!galleryItems.length)return;galleryIndex=(galleryIndex+step+galleryItems.length)%galleryItems.length;renderGallery();}
+function showPropertyVideo(){if(!galleryVideoPath)return;galleryIndex=-1;renderGallery();}
+function closeGallery(){const v=$("galleryMedia").querySelector("video");if(v)v.pause();$("photoViewer").close();}
+// Mobile swipe navigation for property photos
+(()=>{
+  const stage=document.querySelector(".galleryStage");let startX=0,startY=0;
+  stage.addEventListener("touchstart",e=>{if(e.touches.length===1){startX=e.touches[0].clientX;startY=e.touches[0].clientY;}},{passive:true});
+  stage.addEventListener("touchend",e=>{if(!startX)return;const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;startX=0;startY=0;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)&&galleryIndex!==-1)galleryMove(dx<0?1:-1);},{passive:true});
+})();
 
 function sendWhatsAppEnquiry(id){
   const p=properties.find(x=>String(x.id)===String(id));
@@ -206,6 +240,13 @@ $("loginForm").addEventListener("submit",async e=>{
 });
 async function logout(){await db.auth.signOut();setAdmin(false);}
 db.auth.onAuthStateChange((_event,session)=>{setAdmin(session?.user?.app_metadata?.is_admin===true);});
+async function uploadVideo(file,existingPath=null){
+  const ext=(file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const path=`${crypto.randomUUID()}.${ext}`;
+  const {error}=await db.storage.from(VIDEO_BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"video/mp4"});
+  if(error)throw error;
+  return path;
+}
 async function uploadPhotos(files,existing=[]){
   const paths=[...existing];
   for(const file of files){
@@ -218,22 +259,23 @@ async function uploadPhotos(files,existing=[]){
   return paths;
 }
 function openProperty(){
-  $("propertyForm").reset();$("editId").value="";$("propertyHeading").textContent="Add Property";$("photoHelp").textContent="Select clear property photos. Photos will upload to the Supabase property-photos bucket.";clearMsg("propertyMessage");$("propertyDialog").showModal();
+  $("propertyForm").reset();$("editId").value="";$("propertyVideo").value="";$("propertyHeading").textContent="Add Property";$("photoHelp").textContent="Select up to 5 property photos. Photos will upload to the Supabase property-photos bucket.";$("videoHelp").textContent="Optional: upload one short property walkthrough video.";clearMsg("propertyMessage");$("propertyDialog").showModal();
 }
 function editProperty(id){
   const p=properties.find(x=>String(x.id)===String(id));if(!p)return;
-  $("editId").value=p.id;$("title").value=p.title||"";$("type").value=p.type||"Residential Plots";$("status").value=p.status||"Available";$("price").value=p.price||"";$("location").value=p.location||"";$("area").value=p.area||"";$("facing").value=p.facing||"";$("mapUrl").value=p.map_url||"";$("description").value=p.description||"";$("photos").value="";$("photoHelp").textContent=(p.photos||[]).length+" existing photo(s). New photos can be added.";clearMsg("propertyMessage");$("propertyHeading").textContent="Edit Property";$("propertyDialog").showModal();
+  $("editId").value=p.id;$("title").value=p.title||"";$("type").value=p.type||"Residential Plots";$("status").value=p.status||"Available";$("price").value=p.price||"";$("location").value=p.location||"";$("area").value=p.area||"";$("facing").value=p.facing||"";$("mapUrl").value=p.map_url||"";$("description").value=p.description||"";$("photos").value="";$("propertyVideo").value="";$("photoHelp").textContent=(p.photos||[]).length+" existing photo(s). New photos can be added.";$("videoHelp").textContent=p.video_path?"An existing video is saved. Select a new video only if you want to replace it.":"No video saved yet. You may upload one optional video.";clearMsg("propertyMessage");$("propertyHeading").textContent="Edit Property";$("propertyDialog").showModal();
 }
 $("propertyForm").addEventListener("submit",async e=>{
   e.preventDefault();clearMsg("propertyMessage");
   const id=$("editId").value, old=properties.find(x=>String(x.id)===String(id));
-  const payload={title:$("title").value.trim(),type:$("type").value,status:$("status").value,price:$("price").value.trim(),location:$("location").value.trim(),area:$("area").value.trim(),facing:$("facing").value.trim(),map_url:$("mapUrl").value.trim(),description:$("description").value.trim(),photos:old?.photos||[]};
+  const payload={title:$("title").value.trim(),type:$("type").value,status:$("status").value,price:$("price").value.trim(),location:$("location").value.trim(),area:$("area").value.trim(),facing:$("facing").value.trim(),map_url:$("mapUrl").value.trim(),description:$("description").value.trim(),photos:old?.photos||[],video_path:old?.video_path||null};
   try{
-    const files=[...$("photos").files];if(files.length)payload.photos=await uploadPhotos(files,payload.photos);
+    const files=[...$("photos").files];if((payload.photos||[]).length+files.length>5)throw new Error("Each property can have a maximum of 5 photos. Remove or reduce the selected new photos.");if(files.length)payload.photos=await uploadPhotos(files,payload.photos);const videoFile=$("propertyVideo").files[0];const previousVideoPath=payload.video_path;if(videoFile)payload.video_path=await uploadVideo(videoFile,payload.video_path);
     let result;
     if(id)result=await db.from(TABLE).update(payload).eq("id",id);
     else result=await db.from(TABLE).insert(payload);
     if(result.error)throw result.error;
+    if(videoFile&&previousVideoPath&&previousVideoPath!==payload.video_path){const cleanup=await db.storage.from(VIDEO_BUCKET).remove([previousVideoPath]);if(cleanup.error)console.warn("Old video cleanup could not be completed:",cleanup.error.message);}
     $("propertyDialog").close();await loadProperties();
   }catch(err){msg("propertyMessage",err.message||"Could not save property.","error");}
 });
