@@ -151,7 +151,8 @@ function renderGallery(){
   galleryItems.forEach((src,i)=>{const im=document.createElement("img");im.src=src;im.alt="Photo "+(i+1);im.className=i===galleryIndex?"active":"";im.onclick=()=>{galleryIndex=i;renderGallery();};thumbs.appendChild(im);});
 }
 function galleryMove(step){if(!galleryItems.length)return;galleryIndex=(galleryIndex+step+galleryItems.length)%galleryItems.length;renderGallery();}
-function showPropertyVideo(){if(!galleryVideoPath)return;galleryIndex=-1;renderGallery();}\nfunction toggleVideoFlip(){if(galleryIndex!==-1||!galleryVideoPath)return;videoFlipped=!videoFlipped;const v=$("galleryMedia").querySelector("video");if(v)v.style.transform=videoFlipped?"scaleX(-1)":"none";$("videoFlipButton").textContent=videoFlipped?"↔ Original":"↔ Flip";}
+function showPropertyVideo(){if(!galleryVideoPath)return;galleryIndex=-1;renderGallery();}
+function toggleVideoFlip(){if(galleryIndex!==-1||!galleryVideoPath)return;videoFlipped=!videoFlipped;const v=$("galleryMedia").querySelector("video");if(v)v.style.transform=videoFlipped?"scaleX(-1)":"none";$("videoFlipButton").textContent=videoFlipped?"↔ Original":"↔ Flip";}
 function closeGallery(){const v=$("galleryMedia").querySelector("video");if(v)v.pause();$("photoViewer").close();}
 // Mobile swipe navigation for property photos
 (()=>{
