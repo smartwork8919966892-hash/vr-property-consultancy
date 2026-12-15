@@ -127,6 +127,30 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
  .cardFactsRow .facingText,.cardFactsRow .priceText{font-size:11px}
 }
 
+
+/* Compact image height and one-line property actions */
+.property .cover{height:clamp(145px,40vw,205px)!important}
+.cardFooter{padding:8px 9px 10px!important;background:#dce5f1;gap:0!important}
+.singleLineActions{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;min-width:0;flex-wrap:nowrap;white-space:nowrap}
+.singleLineActions .pill{margin:0!important;flex:0 0 auto;font-size:9px!important;padding:5px 6px!important}
+.singleLineActions .facingText,.singleLineActions .priceText{font-size:11px;font-weight:800;color:#26364d;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.singleLineActions .detailsBtn{flex:0 1 auto;min-width:0;min-height:32px;padding:6px 8px!important;font-size:10px!important;white-space:nowrap}
+.singleLineActions .whatsappTextBtn{flex:0 0 auto;min-height:32px;padding:6px 9px;border-radius:8px;background:#168a45;color:#fff;font-size:10px;font-weight:800;white-space:nowrap}
+@media(max-width:390px){
+ .property .cover{height:150px!important}
+ .cardFooter{padding:7px 7px 8px!important}
+ .singleLineActions{gap:4px}
+ .singleLineActions .pill{font-size:8px!important;padding:4px 5px!important}
+ .singleLineActions .facingText,.singleLineActions .priceText{font-size:10px}
+ .singleLineActions .detailsBtn{font-size:9px!important;padding:6px 6px!important}
+ .singleLineActions .whatsappTextBtn{font-size:9px;padding:6px 7px}
+}
+@media(max-width:340px){
+ .singleLineActions{gap:3px}
+ .singleLineActions .facingText,.singleLineActions .priceText{font-size:9px}
+ .singleLineActions .detailsBtn,.singleLineActions .whatsappTextBtn{font-size:8px!important;padding:5px 5px!important}
+}
+
 </style>
 </head>
 <body>
@@ -320,14 +344,12 @@ function render(){
       </div>
       <div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}" loading="lazy" onclick="openPropertyGallery('${p.id}')" title="View photos">`:"Property photos coming soon"}${photos.length>1?`<span class="photoCount">＋${photos.length-1}</span>`:""}</div>
       <div class="cardFooter">
-        <div class="cardFactsRow">
-          <span class="facingText">${safe(p.facing||"—")}</span>
-          <span class="priceText">💰 ${safe(p.price||"Price on request")}</span>
+        <div class="singleLineActions">
           <span class="pill ${statusClass}">${safe(p.status||"Available")}</span>
-        </div>
-        <div class="compactActions">
+          <span class="facingText">${safe(p.facing||"—")}</span>
+          <span class="priceText">${safe(p.price||"Price on request")}</span>
           <button class="light detailsBtn" type="button" onclick="openPropertyDetails('${p.id}')">View Details</button>
-          <button class="light whatsappBtn" type="button" onclick="sendWhatsAppEnquiry('${p.id}')" aria-label="WhatsApp Enquiry" title="WhatsApp Enquiry"><svg class="waLogo" viewBox="0 0 32 32" aria-hidden="true"><path fill="#25D366" d="M16 2.7A13.1 13.1 0 0 0 4.7 22.4L3 29l6.8-1.8A13.1 13.1 0 1 0 16 2.7Z"/><path fill="#fff" d="M23.3 19.2c-.4-.2-2.2-1.1-2.6-1.2-.3-.1-.6-.2-.8.2-.3.4-1 1.2-1.2 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.6.1-.2 0-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.5-.3.4-1.2 1.2-1.2 3s1.3 3.5 1.5 3.8c.2.2 2.5 3.9 6.1 5.4.9.4 1.6.6 2.1.7.9.3 1.7.2 2.3.1.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.5Z"/></svg></button>
+          <button class="whatsappTextBtn" type="button" onclick="sendWhatsAppEnquiry('${p.id}')">WhatsApp</button>
         </div>
       </div>
     </article>`;
