@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102d59">
+<title>VR Property Consultancy | Properties</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#102d59;--blue:#245b9c;--ink:#172033;--muted:#667085;--line:#e5eaf1;--bg:#f4f7fb;--white:#fff;--green:#16834a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--navy),var(--blue));color:white;padding:18px 16px;box-shadow:0 4px 18px #0002}
+.top{max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand strong{display:block;font-size:23px;letter-spacing:.4px}.brand span{font-size:12px;opacity:.82;letter-spacing:1.2px}
+button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}.primary{background:#fff;color:var(--navy)}.blue{background:var(--navy);color:#fff}.light{background:#edf2f8;color:var(--navy)}.danger{background:#fff0f0;color:#b42318}.outline{background:transparent;border:1px solid #ffffff80;color:#fff}
+.wrap{max-width:1180px;margin:24px auto;padding:0 16px}.hero{background:#fff;border:1px solid var(--line);border-radius:18px;padding:25px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:20px}.hero h1{font-size:clamp(25px,4vw,38px);margin:0 0 8px;color:var(--navy)}.hero p{margin:0;color:var(--muted);line-height:1.6}.hero .tag{font-weight:800;color:var(--blue);white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat,.property,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 16px #17203308}.stat{padding:16px}.stat b{display:block;font-size:25px;color:var(--navy)}.stat span{font-size:13px;color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar input,.toolbar select,.form input,.form select,.form textarea{border:1px solid #d7dee8;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);min-width:0}.search{flex:1;min-width:220px}
+.categories{display:flex;gap:8px;overflow:auto;padding:3px 0 12px}.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 13px;border-radius:99px;font-size:13px}.chip.active{background:var(--navy);color:white}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.property{overflow:hidden}.cover{height:190px;background:#e8edf4;display:flex;align-items:center;justify-content:center;color:#778399;overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover}.body{padding:15px}.body h3{margin:0 0 8px;font-size:18px}.meta{font-size:13px;color:var(--muted);line-height:1.8}.pill{display:inline-block;margin-top:9px;background:#eaf2fb;color:var(--navy);padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800}.actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.actions button{font-size:12px;padding:8px 10px}.empty{padding:45px 18px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #cbd5e1;border-radius:15px;grid-column:1/-1}
+.adminbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0;padding:13px 15px;background:#eaf4ee;border:1px solid #cde8d5;border-radius:12px;color:#155b35}.hidden{display:none!important}
+dialog{border:0;border-radius:18px;width:min(680px,94vw);padding:0;box-shadow:0 25px 80px #0005}dialog::backdrop{background:#09111dcc}.modal{padding:22px}.modal h2{margin:0 0 16px}.form{display:grid;grid-template-columns:1fr 1fr;gap:11px}.form .full{grid-column:1/-1}.form textarea{min-height:90px;resize:vertical}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}.help{font-size:12px;color:var(--muted);line-height:1.5}.status{padding:10px 12px;border-radius:9px;background:#f1f5f9;color:#475467;margin:12px 0;font-size:13px}.status.error{background:#fff0f0;color:#b42318}.status.ok{background:#eaf4ee;color:#155b35}
+footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.top{align-items:flex-start}.brand strong{font-size:19px}.hero{display:block;padding:19px}.hero .tag{display:block;margin-top:12px}.stats{grid-template-columns:repeat(3,1fr);gap:7px}.stat{padding:11px}.stat b{font-size:20px}.stat span{font-size:11px}.grid{grid-template-columns:1fr}.form{grid-template-columns:1fr}.form .full{grid-column:auto}.toolbar .search{min-width:100%}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><strong>VR PROPERTY CONSULTANCY</strong><span>YOUR PROPERTY • OUR PRIORITY</span></div><div><button id="loginBtn" class="outline" onclick="openLogin()">Admin Login</button><button id="logoutBtn" class="outline hidden" onclick="logout()">Logout</button></div></div></header>
+<main class="wrap">
+<section class="hero"><div><h1>Find the Right Property</h1><p>Residential & Commercial Properties · Open Plots · Lands · Houses · Flats<br>New Properties and Resale Options</p></div><div class="tag">BUY&nbsp; | &nbsp;SELL&nbsp; | &nbsp;INVEST</div></section>
+<section class="stats"><div class="stat"><b id="total">0</b><span>Total Properties</span></div><div class="stat"><b id="available">0</b><span>Available</span></div><div class="stat"><b id="sold">0</b><span>Sold</span></div></section>
+<div id="adminBar" class="adminbar hidden"><span><b>Admin mode active</b> — You can manage property listings.</span><button class="blue" onclick="openProperty()">＋ Add Property</button></div>
+<div class="toolbar"><input id="search" class="search" placeholder="Search by property name or location..." oninput="render()"><select id="typeFilter" onchange="render()"><option value="">All Property Types</option><option>Residential Plots</option><option>Commercial Properties</option><option>Agriculture Land</option><option>Houses / Flats</option><option>Industrial Properties</option><option>Ventures</option><option>Other</option></select><select id="statusFilter" onchange="render()"><option value="">All Status</option><option>Available</option><option>Under Discussion</option><option>Sold</option><option>On Hold</option></select></div>
+<div id="grid" class="grid"><div class="empty">Loading properties…</div></div>
+</main>
+<footer>© <span id="year"></span> VR Property Consultancy. All rights reserved.</footer>
+
+<dialog id="loginDialog"><div class="modal"><h2>Admin Login</h2><form id="loginForm" class="form"><input class="full" id="email" type="email" placeholder="Admin email" required><input class="full" id="password" type="password" placeholder="Password" required><div id="loginMessage" class="status full hidden"></div><div class="modalfoot full"><button type="button" class="light" onclick="loginDialog.close()">Cancel</button><button class="blue">Login</button></div></form></div></dialog>
+
+<dialog id="propertyDialog"><div class="modal"><h2 id="propertyHeading">Add Property</h2><form id="propertyForm" class="form">
+<input type="hidden" id="editId">
+<input id="title" class="full" placeholder="Property title" required>
+<select id="type"><option>Residential Plots</option><option>Commercial Properties</option><option>Agriculture Land</option><option>Houses / Flats</option><option>Industrial Properties</option><option>Ventures</option><option>Other</option></select>
+<select id="status"><option>Available</option><option>Under Discussion</option><option>Sold</option><option>On Hold</option></select>
+<input id="price" placeholder="Price (e.g. ₹78 Lakhs)">
+<input id="location" placeholder="Location" required>
+<input id="area" placeholder="Area (e.g. 200 Sq.Yds)">
+<input id="facing" placeholder="Facing (optional)">
+<input id="mapUrl" class="full" type="url" placeholder="Google Maps link (optional)">
+<textarea id="description" class="full" placeholder="Property description / details"></textarea>
+<div class="full"><label for="photos"><b>Property photos</b></label><input id="photos" type="file" accept="image/*" multiple style="display:block;width:100%;margin-top:8px"><div id="photoHelp" class="help">Select clear property photos. Photos will upload to the Supabase property-photos bucket.</div></div>
+<div id="propertyMessage" class="status full hidden"></div>
+<div class="modalfoot full"><button type="button" class="light" onclick="propertyDialog.close()">Cancel</button><button class="blue">Save Property</button></div>
+</form></div></dialog>
+
+<script>
+const SUPABASE_URL = "https://cpcliazuenffwaqvlgaz.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_6j9i8K1ub-F5EozsdFxJ4A_Bw_UBBG0";
+const TABLE = "properties";
+const BUCKET = "property-photos";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let properties = [], isAdmin = false, category = "";
+const $ = id => document.getElementById(id);
+$("year").textContent = new Date().getFullYear();
+
+function safe(s){return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function msg(id,text,kind=""){const el=$(id);el.textContent=text;el.className="status full"+(kind?" "+kind:"");el.classList.remove("hidden");}
+function clearMsg(id){$(id).classList.add("hidden");}
+function setAdmin(on){isAdmin=on;$("loginBtn").classList.toggle("hidden",on);$("logoutBtn").classList.toggle("hidden",!on);$("adminBar").classList.toggle("hidden",!on);render();}
+function publicPhoto(path){if(/^https?:\/\//i.test(path))return path;return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;}
+async function loadProperties(){
+  $("grid").innerHTML='<div class="empty">Loading properties…</div>';
+  const {data,error}=await db.from(TABLE).select("*").order("created_at",{ascending:false});
+  if(error){$("grid").innerHTML='<div class="empty">Could not load properties. Please check the Supabase table and public SELECT policy.<br><small>'+safe(error.message)+'</small></div>';return;}
+  properties=data||[];render();
+}
+function render(){
+  const q=$("search").value.trim().toLowerCase(), type=$("typeFilter").value, status=$("statusFilter").value;
+  const rows=properties.filter(p=>(!type||p.type===type)&&(!status||p.status===status)&&JSON.stringify(p).toLowerCase().includes(q));
+  $("total").textContent=properties.length;$("available").textContent=properties.filter(p=>(p.status||"Available")==="Available").length;$("sold").textContent=properties.filter(p=>p.status==="Sold").length;
+  if(!rows.length){$("grid").innerHTML='<div class="empty">No properties found.</div>';return;}
+  $("grid").innerHTML=rows.map(p=>{
+    const photos=Array.isArray(p.photos)?p.photos:[];
+    const first=photos[0]?publicPhoto(photos[0]):"";
+    return `<article class="property"><div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}">`:"Property photos coming soon"}</div><div class="body"><h3>${safe(p.title)}</h3><div class="meta">📍 ${safe(p.location||"—")}<br>📐 ${safe(p.area||"—")}<br>💰 ${safe(p.price||"Price on request")}<br>🧭 ${safe(p.facing||"—")}</div><span class="pill">${safe(p.status||"Available")}</span>${p.description?`<p class="meta">${safe(p.description)}</p>`:""}${p.map_url?`<p><a href="${safe(p.map_url)}" target="_blank" rel="noopener">View on Google Maps</a></p>`:""}${isAdmin?`<div class="actions"><button class="light" onclick="editProperty('${p.id}')">Edit</button><button class="danger" onclick="deleteProperty('${p.id}')">Delete</button></div>`:""}</div></article>`;
+  }).join("");
+}
+function openLogin(){clearMsg("loginMessage");$("loginDialog").showModal();}
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();clearMsg("loginMessage");
+  const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+  if(error){msg("loginMessage",error.message,"error");return;}
+  if(data.user?.app_metadata?.is_admin!==true){await db.auth.signOut();msg("loginMessage","This account is not marked as an admin.","error");return;}
+  $("loginDialog").close();setAdmin(true);
+});
+async function logout(){await db.auth.signOut();setAdmin(false);}
+db.auth.onAuthStateChange((_event,session)=>{setAdmin(session?.user?.app_metadata?.is_admin===true);});
+async function uploadPhotos(files,existing=[]){
+  const paths=[...existing];
+  for(const file of files){
+    const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+    const path=`${crypto.randomUUID()}.${ext}`;
+    const {error}=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"image/jpeg"});
+    if(error)throw error;
+    paths.push(path);
+  }
+  return paths;
+}
+function openProperty(){
+  $("propertyForm").reset();$("editId").value="";$("propertyHeading").textContent="Add Property";$("photoHelp").textContent="Select clear property photos. Photos will upload to the Supabase property-photos bucket.";clearMsg("propertyMessage");$("propertyDialog").showModal();
+}
+function editProperty(id){
+  const p=properties.find(x=>String(x.id)===String(id));if(!p)return;
+  $("editId").value=p.id;$("title").value=p.title||"";$("type").value=p.type||"Residential Plots";$("status").value=p.status||"Available";$("price").value=p.price||"";$("location").value=p.location||"";$("area").value=p.area||"";$("facing").value=p.facing||"";$("mapUrl").value=p.map_url||"";$("description").value=p.description||"";$("photos").value="";$("photoHelp").textContent=(p.photos||[]).length+" existing photo(s). New photos can be added.";clearMsg("propertyMessage");$("propertyHeading").textContent="Edit Property";$("propertyDialog").showModal();
+}
+$("propertyForm").addEventListener("submit",async e=>{
+  e.preventDefault();clearMsg("propertyMessage");
+  const id=$("editId").value, old=properties.find(x=>String(x.id)===String(id));
+  const payload={title:$("title").value.trim(),type:$("type").value,status:$("status").value,price:$("price").value.trim(),location:$("location").value.trim(),area:$("area").value.trim(),facing:$("facing").value.trim(),map_url:$("mapUrl").value.trim(),description:$("description").value.trim(),photos:old?.photos||[]};
+  try{
+    const files=[...$("photos").files];if(files.length)payload.photos=await uploadPhotos(files,payload.photos);
+    let result;
+    if(id)result=await db.from(TABLE).update(payload).eq("id",id);
+    else result=await db.from(TABLE).insert(payload);
+    if(result.error)throw result.error;
+    $("propertyDialog").close();await loadProperties();
+  }catch(err){msg("propertyMessage",err.message||"Could not save property.","error");}
+});
+async function deleteProperty(id){
+  if(!confirm("Delete this property listing?"))return;
+  const p=properties.find(x=>String(x.id)===String(id));
+  const {error}=await db.from(TABLE).delete().eq("id",id);
+  if(error){alert("Delete failed: "+error.message);return;}
+  // Storage files can be cleaned up later from the bucket if needed.
+  await loadProperties();
+}
+(async()=>{
+  const {data:{session}}=await db.auth.getSession();
+  setAdmin(session?.user?.app_metadata?.is_admin===true);
+  await loadProperties();
+})();
+</script>
+</body>
+</html>
