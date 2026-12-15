@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -42,6 +43,37 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 <div id="adminBar" class="adminbar hidden"><span><b>Admin mode active</b> — You can manage property listings.</span><button class="blue" onclick="openProperty()">＋ Add Property</button></div>
 <div class="toolbar"><input id="search" class="search" placeholder="Search by property name or location..." oninput="render()"><select id="typeFilter" onchange="render()"><option value="">All Property Types</option><option>Residential Plots</option><option>Commercial Properties</option><option>Agriculture Land</option><option>Houses / Flats</option><option>Industrial Properties</option><option>Ventures</option><option>Other</option></select><select id="statusFilter" onchange="render()"><option value="">All Status</option><option>Available</option><option>Under Discussion</option><option>Sold</option><option>On Hold</option></select></div>
 <div id="grid" class="grid"><div class="empty">Loading properties…</div></div>
+
+<section id="enquirySection">
+  <div class="enquiryIntro">
+    <h2>Send a Property Enquiry</h2>
+    <p>Tell us what you are looking for. Our team will get in touch with you.</p>
+  </div>
+  <form id="customerEnquiryForm" class="enquiryForm">
+    <input id="customerName" name="name" placeholder="Your name" required>
+    <input id="customerPhone" name="phone" type="tel" placeholder="Phone number" required>
+    <input id="customerEmail" name="email" type="email" placeholder="Email address (optional)">
+    <select id="customerType" name="property_type">
+      <option value="">Select property type</option>
+      <option>Residential Plots</option>
+      <option>Commercial Properties</option>
+      <option>Agriculture Land</option>
+      <option>Houses / Flats</option>
+      <option>Industrial Properties</option>
+      <option>Ventures</option>
+      <option>Other</option>
+    </select>
+    <input id="customerLocation" name="location" placeholder="Preferred location">
+    <textarea id="customerMessage" class="full" name="message" placeholder="Your requirements / message"></textarea>
+    <div id="enquiryMessage" class="status full hidden"></div>
+    <button id="enquirySubmit" class="blue" type="submit">Submit Enquiry</button>
+  </form>
+</section>
+<section id="adminEnquiries" class="hidden">
+  <h2>Customer Enquiries</h2>
+  <div id="enquiryList"><div class="empty">No customer enquiries yet.</div></div>
+</section>
+
 </main>
 <footer>© <span id="year"></span> VR Property Consultancy. All rights reserved.</footer>
 
