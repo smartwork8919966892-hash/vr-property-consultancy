@@ -49,7 +49,7 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 .compactActions button{font-size:10px;padding:7px 8px;border-radius:9px;white-space:nowrap;min-width:0}
 .detailsBtn{flex:1 1 auto}
 .whatsappBtn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
-.waIcon{display:none;font-size:18px;line-height:1;font-weight:700}
+.waFull{display:none}.waIcon{display:none}.waLogo{display:block;width:23px;height:23px;flex:0 0 23px}.whatsappBtn{width:36px;height:34px;padding:4px!important;background:#fff!important;border:1px solid #dce5f1!important}
 .pagination{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin:18px 0 26px}
 .pagination button{padding:8px 12px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px}
 .pagination button.active{background:var(--navy);color:#fff}
@@ -217,8 +217,7 @@ function render(){
           <span class="pill ${statusClass}">${safe(p.status||"Available")}</span>
           <div class="compactActions">
             <button class="light detailsBtn" type="button" onclick="openPropertyDetails('${p.id}')">View Details</button>
-            <button class="light whatsappBtn" type="button" onclick="sendWhatsAppEnquiry('${p.id}')" aria-label="WhatsApp Enquiry" title="WhatsApp Enquiry"><span class="waFull">WhatsApp</span><span class="waIcon" aria-hidden="true">☏</span></button>
-            ${isAdmin?`<button class="light" type="button" onclick="editProperty('${p.id}')">Edit</button><button class="danger" type="button" onclick="deleteProperty('${p.id}')">Delete</button>`:""}
+            <button class="light whatsappBtn" type="button" onclick="sendWhatsAppEnquiry('${p.id}')" aria-label="WhatsApp Enquiry" title="WhatsApp Enquiry"><svg class="waLogo" viewBox="0 0 32 32" aria-hidden="true"><path fill="#25D366" d="M16 2.7A13.1 13.1 0 0 0 4.7 22.4L3 29l6.8-1.8A13.1 13.1 0 1 0 16 2.7Z"/><path fill="#fff" d="M23.3 19.2c-.4-.2-2.2-1.1-2.6-1.2-.3-.1-.6-.2-.8.2-.3.4-1 1.2-1.2 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.6.1-.2 0-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.5-.3.4-1.2 1.2-1.2 3s1.3 3.5 1.5 3.8c.2.2 2.5 3.9 6.1 5.4.9.4 1.6.6 2.1.7.9.3 1.7.2 2.3.1.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.5Z"/></svg></button>
           </div>
         </div>
       </div></article>`;
@@ -244,6 +243,7 @@ function openPropertyDetails(id){
   const actions=[];
   if((Array.isArray(p.photos)&&p.photos.length)||p.video_path)actions.push(`<button class="light" type="button" onclick="openPropertyGallery('${p.id}');$('propertyDetailsDialog').close()">View Photos / Video</button>`);
   actions.push(`<button class="blue" type="button" onclick="sendWhatsAppEnquiry('${p.id}')">WhatsApp Enquiry</button>`);
+  if(isAdmin)actions.push(`<button class="light" type="button" onclick="editProperty('${p.id}');$('propertyDetailsDialog').close()">Edit Property</button><button class="danger" type="button" onclick="deleteProperty('${p.id}');$('propertyDetailsDialog').close()">Delete Property</button>`);
   $("detailsActions").innerHTML=actions.join("");
   $("propertyDetailsDialog").showModal();
 }
