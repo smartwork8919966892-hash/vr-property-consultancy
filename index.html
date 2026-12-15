@@ -33,21 +33,23 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.top{align-items:flex-start}.brand strong{font-size:19px}.hero{display:block;padding:19px}.hero .tag{display:block;margin-top:12px}.stats{grid-template-columns:repeat(3,1fr);gap:7px}.stat{padding:11px}.stat b{font-size:20px}.stat span{font-size:11px}.grid{grid-template-columns:1fr}.form{grid-template-columns:1fr}.form .full{grid-column:auto}.toolbar .search{min-width:100%}}
 .brandLockup{display:flex;align-items:center;gap:12px;min-width:0}.vrLogo{width:66px;height:66px;object-fit:contain;background:#fff;border-radius:8px;flex:0 0 auto;padding:3px}.brand{min-width:0}@media(max-width:480px){.vrLogo{width:54px;height:54px}.brand strong{font-size:16px}.brand span{font-size:9px;letter-spacing:.7px}}
-/* Reference-matched horizontal property cards */
-.property{display:flex;flex-direction:row;align-items:stretch;min-height:195px;background:#dce5f1;border:0;border-radius:22px;overflow:hidden;box-shadow:none}
-.cover{flex:0 0 54%;width:54%;height:auto;min-height:195px;background:#dce5f1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.cover img{width:100%;height:100%;min-height:195px;object-fit:cover;cursor:zoom-in}
-.body{flex:1;min-width:0;padding:16px 18px;display:flex;flex-direction:column;justify-content:center}
-.propertyCode{font-size:12px;margin:0 0 8px;padding:5px 9px;align-self:flex-start}
-.body h3{font-size:21px;line-height:1.2;margin:0 0 9px}
-.propertyFacts{display:flex;flex-direction:column;gap:4px;margin:0 0 7px;font-size:14px;line-height:1.35}
+/* Exact reference layout with substantially reduced card height */
+.property{display:flex;flex-direction:row;align-items:stretch;height:168px;min-height:0;background:#dce5f1;border:0;border-radius:18px;overflow:hidden;box-shadow:none}
+.cover{flex:0 0 48%;width:48%;height:168px;min-height:0;background:#dce5f1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cover img{width:100%;height:100%;min-height:0;object-fit:cover;cursor:zoom-in}
+.body{flex:1;min-width:0;padding:9px 12px;display:flex;flex-direction:column;justify-content:center}
+.propertyCode{font-size:10px;margin:0 0 5px;padding:3px 7px;align-self:flex-start}
+.body h3{font-size:18px;line-height:1.12;margin:0 0 6px}
+.propertyFacts{display:flex;flex-direction:column;gap:2px;margin:0;font-size:12px;line-height:1.2}
 .propertyFacts span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.property .pill{margin:8px 0 0;align-self:flex-start;font-size:12px;padding:7px 13px}
+.cardBottom{display:flex;align-items:center;gap:6px;min-width:0;margin-top:8px}
+.property .pill{margin:0;align-self:center;font-size:9px;padding:5px 7px;flex:0 0 auto}
 .propertyDescription{display:none}
-.compactActions{display:flex;flex-direction:row;align-items:center;gap:7px;flex-wrap:nowrap;margin-top:9px}
-.compactActions button{font-size:12px;padding:8px 10px;border-radius:11px;white-space:nowrap;min-width:0}
-.whatsappBtn{display:inline-flex;align-items:center;justify-content:center}
-.waIcon{display:none;font-size:19px;line-height:1;font-weight:700}
+.compactActions{display:flex;flex-direction:row;align-items:center;gap:5px;flex-wrap:nowrap;margin:0;min-width:0}
+.compactActions button{font-size:10px;padding:7px 8px;border-radius:9px;white-space:nowrap;min-width:0}
+.detailsBtn{flex:1 1 auto}
+.whatsappBtn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.waIcon{display:none;font-size:18px;line-height:1;font-weight:700}
 .pagination{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin:18px 0 26px}
 .pagination button{padding:8px 12px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px}
 .pagination button.active{background:var(--navy);color:#fff}
@@ -59,32 +61,28 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 .detailsGrid div{background:#f3f6fa;border-radius:8px;padding:9px;font-size:13px}
 .detailsGrid b{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
 @media(max-width:600px){
- .grid{grid-template-columns:1fr;gap:16px}
- .property{display:flex;flex-direction:row;min-height:165px;border-radius:20px}
- .cover{flex:0 0 54%;width:54%;height:auto;min-height:165px}
- .cover img{min-height:165px;object-fit:cover}
- .body{padding:9px 10px;justify-content:center}
- .body h3{font-size:17px;margin-bottom:6px}
- .propertyFacts{display:flex;flex-direction:column;font-size:12px;gap:3px}
- .propertyCode{font-size:9px;padding:3px 6px;margin-bottom:5px}
- .property .pill{font-size:10px;padding:5px 9px;margin-top:6px}
- .compactActions{display:flex;flex-direction:row;flex-wrap:nowrap;gap:5px;margin-top:8px}
- .compactActions button{font-size:10px;padding:7px 8px;border-radius:9px;min-width:0}
- .detailsBtn{flex:1 1 auto}
- .whatsappBtn{flex:0 0 auto}
-
+ .grid{grid-template-columns:1fr;gap:12px}
+ .property{height:148px;min-height:0;border-radius:16px}
+ .cover{flex:0 0 46%;width:46%;height:148px;min-height:0}
+ .body{padding:7px 8px}
+ .body h3{font-size:16px;margin-bottom:5px}
+ .propertyCode{font-size:9px;padding:3px 5px;margin-bottom:4px}
+ .propertyFacts{font-size:11px;gap:2px}
+ .cardBottom{gap:5px;margin-top:7px}
+ .property .pill{font-size:8px;padding:5px 6px}
+ .compactActions{gap:4px}
+ .compactActions button{font-size:10px;padding:6px 7px}
 }
 @media(max-width:380px){
+ .property{height:138px}
+ .cover{height:138px}
+ .body{padding:6px}
+ .body h3{font-size:15px}
+ .propertyFacts{font-size:10px}
  .waFull{display:none}
  .waIcon{display:inline}
- .whatsappBtn{width:34px;height:32px;padding:4px!important}
- .property{min-height:155px}
- .cover,.cover img{min-height:155px}
- .body{padding:9px}
- .body h3{font-size:16px}
- .propertyFacts{font-size:11px;gap:3px}
- .compactActions{gap:5px}
- .compactActions button{font-size:10px;padding:8px 9px}
+ .whatsappBtn{width:30px;height:29px;padding:3px!important}
+ .compactActions button{font-size:9px;padding:6px}
 }
 </style>
 </head>
@@ -215,11 +213,13 @@ function render(){
       <div class="body">
         <div class="propertyCode">ID: ${safe(p.property_code||"Pending")}</div><h3>${safe(p.title)}</h3>
         <div class="meta propertyFacts"><span>📍 ${safe(p.location||"—")}</span><span>💰 ${safe(p.price||"Price on request")}</span></div>
-        <span class="pill ${statusClass}">${safe(p.status||"Available")}</span>
-        <div class="compactActions">
-          <button class="light detailsBtn" type="button" onclick="openPropertyDetails('${p.id}')">View Details</button>
-          <button class="light whatsappBtn" type="button" onclick="sendWhatsAppEnquiry('${p.id}')" aria-label="WhatsApp Enquiry" title="WhatsApp Enquiry"><span class="waFull">WhatsApp</span><span class="waIcon" aria-hidden="true">☏</span></button>
-          ${isAdmin?`<button class="light" type="button" onclick="editProperty('${p.id}')">Edit</button><button class="danger" type="button" onclick="deleteProperty('${p.id}')">Delete</button>`:""}
+        <div class="cardBottom">
+          <span class="pill ${statusClass}">${safe(p.status||"Available")}</span>
+          <div class="compactActions">
+            <button class="light detailsBtn" type="button" onclick="openPropertyDetails('${p.id}')">View Details</button>
+            <button class="light whatsappBtn" type="button" onclick="sendWhatsAppEnquiry('${p.id}')" aria-label="WhatsApp Enquiry" title="WhatsApp Enquiry"><span class="waFull">WhatsApp</span><span class="waIcon" aria-hidden="true">☏</span></button>
+            ${isAdmin?`<button class="light" type="button" onclick="editProperty('${p.id}')">Edit</button><button class="danger" type="button" onclick="deleteProperty('${p.id}')">Delete</button>`:""}
+          </div>
         </div>
       </div></article>`;
   }).join("");
