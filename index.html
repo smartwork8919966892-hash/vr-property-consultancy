@@ -56,7 +56,7 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 .propertyDescription{display:none}
 .compactActions{display:flex;flex-direction:row;align-items:center;gap:5px;flex-wrap:nowrap;margin:0;min-width:0}
 .compactActions button{font-size:10px;padding:7px 8px;border-radius:9px;white-space:nowrap;min-width:0}
-.detailsBtn{flex:0 1 auto;width:auto;min-height:30px;background:#f5d94e;color:#172033}
+.detailsBtn{flex:0 1 auto;width:auto;min-height:30px}
 .whatsappBtn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
 .waFull{display:none}.waIcon{display:none}.waLogo{display:block;width:23px;height:23px;flex:0 0 23px}.whatsappBtn{width:32px;height:30px;padding:3px!important;background:#fff!important;border:1px solid #dce5f1!important}
 .pagination{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin:18px 0 26px}
@@ -132,7 +132,7 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 .property .cover{height:clamp(145px,40vw,205px)!important}
 .cardFooter{padding:8px 9px 10px!important;background:#dce5f1;gap:0!important}
 .singleLineActions{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;min-width:0;flex-wrap:nowrap;white-space:nowrap}
-.singleLineActions .pill{margin:0!important;align-self:center!important;flex:0 0 auto;font-size:9px!important;padding:5px 6px!important}
+.singleLineActions .pill{margin:0!important;flex:0 0 auto;font-size:9px!important;padding:5px 6px!important}
 .singleLineActions .facingText,.singleLineActions .priceText{font-size:11px;font-weight:800;color:#26364d;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .singleLineActions .detailsBtn{flex:0 1 auto;min-width:0;min-height:32px;padding:6px 8px!important;font-size:10px!important;white-space:nowrap}
 .singleLineActions .whatsappTextBtn{flex:0 0 auto;min-height:32px;padding:6px 9px;border-radius:8px;background:#168a45;color:#fff;font-size:10px;font-weight:800;white-space:nowrap}
@@ -156,6 +156,7 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 .existingVideoControl .videoSavedLabel{font-size:13px;color:#26364d;font-weight:700;min-width:0}
 .existingVideoControl button{flex:0 0 auto}
 
+.videoPreviewHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;border:0;border-radius:24px;padding:10px 16px;background:rgba(5,24,48,.88);color:#fff;font-size:14px;font-weight:800;white-space:nowrap;box-shadow:0 3px 14px #0005;cursor:pointer}
 </style>
 </head>
 <body>
@@ -347,7 +348,7 @@ function render(){
         <strong class="cardLocation">📍 ${safe(p.location||"—")}</strong>
         <span class="propertyCode">ID: ${safe(p.property_code||"Pending")}</span>
       </div>
-      <div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}" loading="lazy" onclick="openPropertyGallery('${p.id}')" title="View photos">`:"Property photos coming soon"}${photos.length>1?`<span class="photoCount">＋${photos.length-1}</span>`:""}</div>
+      <div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}" loading="lazy" onclick="${p.video_path?`openPropertyVideoPreview('${p.id}')`:`openPropertyGallery('${p.id}')`}" title="${p.video_path?'Tap to preview video':'View photos'}">`:"Property photos coming soon"}${p.video_path?`<button class="videoPreviewHint" type="button" onclick="openPropertyVideoPreview('${p.id}')">▶ Tap to preview</button>`:""}${photos.length>1?`<span class="photoCount">＋${photos.length-1}</span>`:""}</div>
       <div class="cardFooter">
         <div class="singleLineActions">
           <span class="pill ${statusClass}">${safe(p.status||"Available")}</span>
@@ -376,12 +377,16 @@ function openPropertyDetails(id){
   const p=properties.find(x=>String(x.id)===String(id));if(!p)return;
   $("detailsTitle").textContent=p.title||"Property Details";
   const fields=[["Property ID",p.property_code||"Pending"],["Property Type",p.type||"—"],["Location",p.location||"—"],["Area",p.area||"—"],["Price",p.price||"On request"],["Facing",p.facing||"—"],["Car Parking",p.car_parking||"—"],["Lift",p.lift||"—"],["UDS",p.uds||"—"],["Age of Construction",p.construction_age||"—"]];
-  const videoUrl=p.video_path?db.storage.from(VIDEO_BUCKET).getPublicUrl(p.video_path).data.publicUrl:"";
-  $("detailsContent").innerHTML='<div class="detailsGrid">'+fields.map(([k,v])=>`<div><b>${safe(k)}</b>${safe(v)}</div>`).join("")+'</div>'+(p.description?`<h3>Description</h3><p>${safe(p.description)}</p>`:"")+(p.map_url?`<p><a href="${safe(p.map_url)}" target="_blank" rel="noopener">View on Google Maps</a></p>`:"")+(p.video_path?`<h3>Property Video</h3><video controls playsinline preload="metadata" style="display:block;width:100%;max-height:420px;background:#000;border-radius:12px;margin:10px 0" src="${safe(videoUrl)}">Your browser does not support video playback.</video>`:"")+(isAdmin?`<div class="adminDetailPanel"><b>Admin Controls</b><div class="adminDetailButtons"><button class="light" type="button" onclick="editProperty('${p.id}');$('propertyDetailsDialog').close()">Edit Property</button><button class="danger" type="button" onclick="deleteProperty('${p.id}');$('propertyDetailsDialog').close()">Delete Property</button></div></div>`:"");
+  $("detailsContent").innerHTML='<div class="detailsGrid">'+fields.map(([k,v])=>`<div><b>${safe(k)}</b>${safe(v)}</div>`).join("")+'</div>'+(p.description?`<h3>Description</h3><p>${safe(p.description)}</p>`:"")+(p.map_url?`<p><a href="${safe(p.map_url)}" target="_blank" rel="noopener">View on Google Maps</a></p>`:"")+(p.video_path?`<h3>Property Video</h3><video class="detailsPropertyVideo" controls playsinline preload="metadata" style="width:100%;max-height:360px;border-radius:12px;background:#000;margin:8px 0 14px" src="${safe(db.storage.from(VIDEO_BUCKET).getPublicUrl(p.video_path).data.publicUrl)}"></video>`:"")+(isAdmin?`<div class="adminDetailPanel"><b>Admin Controls</b><div class="adminDetailButtons"><button class="light" type="button" onclick="editProperty('${p.id}');$('propertyDetailsDialog').close()">Edit Property</button><button class="danger" type="button" onclick="deleteProperty('${p.id}');$('propertyDetailsDialog').close()">Delete Property</button></div></div>`:"");
   $("detailsActions").innerHTML="";
   $("propertyDetailsDialog").showModal();
 }
 
+function openPropertyVideoPreview(id){
+  const p=properties.find(x=>String(x.id)===String(id));if(!p||!p.video_path)return;
+  openPropertyGallery(id);
+  if(galleryVideoPath){galleryIndex=-1;renderGallery();}
+}
 function openPropertyGallery(id){
   const p=properties.find(x=>String(x.id)===String(id));if(!p)return;
   galleryPropertyId=p.id;galleryPhotoPaths=Array.isArray(p.photos)?[...p.photos]:[];galleryItems=galleryPhotoPaths.map(publicPhoto);galleryVideoPath=p.video_path||null;galleryIndex=galleryItems.length?0:-1;
