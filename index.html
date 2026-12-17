@@ -649,19 +649,23 @@ function openPropertyDiary(){
   showDiaryList();
   $("adminPropertyDiary").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function showDiaryList(){
+async function showDiaryList(){
   if(!isAdmin){return;}
   const items=[...properties].sort((a,b)=>String(a.property_code||"").localeCompare(String(b.property_code||""),undefined,{numeric:true}));
   if(!items.length){
     $("diaryResult").innerHTML='<div class="empty">No properties added yet.</div>';
     return;
   }
+  // Fetch private owner names separately; never expose them in public property data.
+  const {data:ownerRows,error:ownerListError}=await db.from("property_owner_contacts").select("property_id,owner_name");
+  const ownerNames=new Map((ownerRows||[]).map(row=>[String(row.property_id),String(row.owner_name||"").trim()]));
+  if(ownerListError){console.warn("Private owner names could not be loaded for the diary list:",ownerListError.message);}
   $("diaryResult").innerHTML='<div style="border:1px solid var(--line);border-radius:12px;background:#f8fafc;padding:12px"><h3 style="margin:0 0 10px;color:var(--navy)">PROPERTY LIST ('+items.length+')</h3>'+
     items.map((p,i)=>{
       const code=String(p.property_code||("PROPERTY-"+String(i+1).padStart(4,"0")));
-      const title=String(p.title||p.name||"Untitled Property");
+      const ownerName=ownerNames.get(String(p.id))||"Owner name not added";
       const id=encodeURIComponent(String(p.id||""));
-      return '<button type="button" onclick="openDiaryRecord(decodeURIComponent(\''+id+'\'))" style="display:flex;width:100%;align-items:center;gap:12px;text-align:left;padding:13px 10px;margin:0 0 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);cursor:pointer"><span style="min-width:86px;font-weight:800;color:var(--navy)">'+safe(code)+'</span><span style="flex:1;font-weight:600">'+safe(title)+'</span><span style="color:var(--navy);font-size:20px">›</span></button>';
+      return '<button type="button" onclick="openDiaryRecord(decodeURIComponent(\''+id+'\'))" style="display:flex;width:100%;align-items:center;gap:12px;text-align:left;padding:13px 10px;margin:0 0 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);cursor:pointer"><span style="min-width:86px;font-weight:800;color:var(--navy)">'+safe(code)+'</span><span style="flex:1;font-weight:600">'+safe(ownerName)+'</span><span style="color:var(--navy);font-size:20px">›</span></button>';
     }).join("")+'</div>';
 }
 function openDiaryRecord(id){
