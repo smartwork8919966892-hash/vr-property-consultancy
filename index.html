@@ -319,9 +319,10 @@ $("adBannerForm").addEventListener("submit",async e=>{
   if(file){
    const isImage=file.type.startsWith("image/"),isVideo=file.type.startsWith("video/");
    if(!isImage&&!isVideo)throw new Error("Please choose an image or video file.");
-   const ext=(file.name.split(".").pop()||(isImage?"jpg":"mp4")).toLowerCase().replace(/[^a-z0-9]/g,"");
+   const uploadFile=isImage?await compressPropertyImage(file):file;
+   const ext=(uploadFile.name.split(".").pop()||(isImage?"webp":"mp4")).toLowerCase().replace(/[^a-z0-9]/g,"");
    const path=`${crypto.randomUUID()}.${ext}`;
-   const {error:uploadError}=await db.storage.from(AD_BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+   const {error:uploadError}=await db.storage.from(AD_BUCKET).upload(path,uploadFile,{cacheControl:"3600",upsert:false,contentType:uploadFile.type});
    if(uploadError)throw uploadError;
    imagePath=isImage?path:null;videoPath=isVideo?path:null;
   }
@@ -534,6 +535,37 @@ $("loginForm").addEventListener("submit",async e=>{
 });
 async function logout(){await db.auth.signOut();setAdmin(false);}
 db.auth.onAuthStateChange((_event,session)=>{setAdmin(session?.user?.app_metadata?.is_admin===true);});
+async function compressPropertyImage(file){
+  if(!file || !file.type || !file.type.startsWith("image/")) return file;
+  // Keep animated GIFs unchanged; canvas conversion would remove animation.
+  if(file.type==="image/gif") return file;
+  const imageUrl=URL.createObjectURL(file);
+  try{
+    const img=new Image();
+    img.src=imageUrl;
+    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("Could not read selected image."));});
+    const scale=Math.min(1,1600/img.naturalWidth,1200/img.naturalHeight);
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    const ctx=canvas.getContext("2d");
+    if(!ctx) return file;
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const toBlob=(quality)=>new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+    let blob=await toBlob(0.82);
+    if(!blob) return file;
+    if(blob.size>300*1024) blob=await toBlob(0.72)||blob;
+    if(blob.size>450*1024){
+      const factor=Math.sqrt((300*1024)/blob.size);
+      const smaller=document.createElement("canvas");
+      smaller.width=Math.max(1,Math.round(canvas.width*factor));
+      smaller.height=Math.max(1,Math.round(canvas.height*factor));
+      smaller.getContext("2d").drawImage(canvas,0,0,smaller.width,smaller.height);
+      blob=await new Promise(resolve=>smaller.toBlob(resolve,"image/webp",0.72))||blob;
+    }
+    return new File([blob],(file.name.replace(/\.[^.]+$/,"")||"property-photo")+".webp",{type:"image/webp",lastModified:Date.now()});
+  }finally{URL.revokeObjectURL(imageUrl);}
+}
 async function uploadVideo(file,existingPath=null){
   const ext=(file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"");
   const path=`${crypto.randomUUID()}.${ext}`;
@@ -543,9 +575,9 @@ async function uploadVideo(file,existingPath=null){
 }
 async function uploadPhotos(files,existing=[]){
   const paths=[...existing];
-  for(const file of files){
-    const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
-    const path=`${crypto.randomUUID()}.${ext}`;
+  for(const originalFile of files){
+    const file=await compressPropertyImage(originalFile);
+    const path=`${crypto.randomUUID()}.${file.type==="image/webp"?"webp":(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")}`;
     const {error}=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"image/jpeg"});
     if(error)throw error;
     paths.push(path);
