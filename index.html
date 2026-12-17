@@ -288,7 +288,7 @@ $("year").textContent = new Date().getFullYear();
 function safe(s){return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function msg(id,text,kind=""){const el=$(id);el.textContent=text;el.className="status full"+(kind?" "+kind:"");el.classList.remove("hidden");}
 function clearMsg(id){$(id).classList.add("hidden");}
-function setAdmin(on){isAdmin=on;$("loginBtn").classList.toggle("hidden",on);$("logoutBtn").classList.toggle("hidden",!on);$("adminBar").classList.toggle("hidden",!on);$("propertyDiaryAccess").classList.toggle("hidden",!on);$("propertyDiaryAccess").style.display=on?"block":"none";$("adminEnquiries").classList.toggle("hidden",!on);$("adminPropertyDiary").classList.add("hidden");if(!on){$("diaryResult").innerHTML="<div class=\"empty\">Admin login required.</div>";}render();if(on)loadEnquiries();}
+function setAdmin(on){isAdmin=on;$("loginBtn").classList.toggle("hidden",on);$("logoutBtn").classList.toggle("hidden",!on);$("adminBar").classList.toggle("hidden",!on);$("propertyDiaryAccess").classList.toggle("hidden",!on);$("propertyDiaryAccess").style.display=on?"block":"none";$("adminEnquiries").classList.toggle("hidden",!on);$("adminPropertyDiary").classList.add("hidden");if(!on){$("diaryResult").innerHTML="<div class=\"empty\">Admin login required.</div>";}render();if(on){loadEnquiries();window.dispatchEvent(new Event("vrp-admin-ready"));}}
 function publicPhoto(path){if(/^https?:\/\//i.test(path))return path;return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;}
 
 const AD_TABLE="homepage_advertisement", AD_BUCKET="site-banners";
@@ -762,9 +762,11 @@ async function deleteProperty(id){
   }, true);
   window.addEventListener("pagehide", saveDiaryReturnState);
   window.addEventListener("pageshow", function(){ restoreDiaryReturnState(); });
+  window.addEventListener("vrp-admin-ready", function(){ setTimeout(restoreDiaryReturnState, 120); });
   document.addEventListener("visibilitychange", function(){
     if (document.visibilityState === "hidden") saveDiaryReturnState();
   });
+  window.addEventListener("focus", function(){ setTimeout(restoreDiaryReturnState, 120); });
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", restoreDiaryReturnState, {once:true});
   } else {
