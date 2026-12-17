@@ -174,7 +174,10 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 <main class="wrap">
 <section id="homeAdBanner" class="homeAdBanner"><img id="adBannerImage" class="adBannerMedia hidden" alt="VR Properties advertisement"><video id="adBannerVideo" class="adBannerMedia hidden" autoplay muted loop playsinline controls></video></section><section class="propertyHeading"><h1>Find the Right Property</h1></section>
 <section class="stats"><div class="stat"><b id="total">0</b><span>Total Properties</span></div><div class="stat"><b id="available">0</b><span>Available</span></div><div class="stat"><b id="sold">0</b><span>Sold</span></div></section>
-<div id="adminBar" class="adminbar hidden"><span><b>Admin mode active</b> — You can manage property listings.</span><div class="adminBarButtons"><button class="light" type="button" onclick="openAdBannerEditor()">Manage Ad Banner</button><button class="light" type="button" onclick="openPropertyDiary()">Property Diary</button><button class="blue" onclick="openProperty()">＋ Add Property</button></div></div>
+<div id="adminBar" class="adminbar hidden"><span><b>Admin mode active</b> — You can manage property listings.</span><div class="adminBarButtons"><button class="light" type="button" onclick="openAdBannerEditor()">Manage Ad Banner</button><button class="blue" onclick="openProperty()">＋ Add Property</button></div></div>
+<div id="propertyDiaryAccess" class="hidden" style="margin:10px 0 16px;display:none">
+  <button type="button" onclick="openPropertyDiary()" style="display:block;width:100%;padding:14px 16px;background:#fff4cc;color:#654900;border:2px solid #d6a928;border-radius:11px;font-size:16px;font-weight:800;text-align:center">📒 OPEN PROPERTY DIARY</button>
+</div>
 <div class="toolbar"><input id="search" class="search" placeholder="Search by property name or location..." oninput="currentPage=1;render()"><select id="typeFilter" onchange="currentPage=1;render()"><option value="">All Property Types</option><option>Residential Plots</option><option>Commercial Properties</option><option>Agriculture Land</option><option>Houses / Flats</option><option>Industrial Properties</option><option>Ventures</option><option>Other</option></select></div>
 <div id="grid" class="grid"><div class="empty">Loading properties…</div></div>
 <div id="pagination" class="pagination"></div>
@@ -285,7 +288,7 @@ $("year").textContent = new Date().getFullYear();
 function safe(s){return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function msg(id,text,kind=""){const el=$(id);el.textContent=text;el.className="status full"+(kind?" "+kind:"");el.classList.remove("hidden");}
 function clearMsg(id){$(id).classList.add("hidden");}
-function setAdmin(on){isAdmin=on;$("loginBtn").classList.toggle("hidden",on);$("logoutBtn").classList.toggle("hidden",!on);$("adminBar").classList.toggle("hidden",!on);$("adminEnquiries").classList.toggle("hidden",!on);$("adminPropertyDiary").classList.add("hidden");if(!on){$("diaryResult").innerHTML="<div class=\"empty\">Admin login required.</div>";}render();if(on)loadEnquiries();}
+function setAdmin(on){isAdmin=on;$("loginBtn").classList.toggle("hidden",on);$("logoutBtn").classList.toggle("hidden",!on);$("adminBar").classList.toggle("hidden",!on);$("propertyDiaryAccess").classList.toggle("hidden",!on);$("propertyDiaryAccess").style.display=on?"block":"none";$("adminEnquiries").classList.toggle("hidden",!on);$("adminPropertyDiary").classList.add("hidden");if(!on){$("diaryResult").innerHTML="<div class=\"empty\">Admin login required.</div>";}render();if(on)loadEnquiries();}
 function publicPhoto(path){if(/^https?:\/\//i.test(path))return path;return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;}
 
 const AD_TABLE="homepage_advertisement", AD_BUCKET="site-banners";
