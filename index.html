@@ -713,5 +713,65 @@ async function deleteProperty(id){
   await loadAdBanner();
 })();
 </script>
+
+<script>
+(function(){
+  const KEY = "vrp_diary_return_state_v1";
+  function saveDiaryReturnState(){
+    try {
+      const diary = document.getElementById("adminPropertyDiary");
+      const search = document.getElementById("diarySearchId");
+      const result = document.getElementById("diaryResult");
+      if (!diary || !search || !result) return;
+      const state = {
+        scrollY: window.scrollY || window.pageYOffset || 0,
+        diaryVisible: !diary.classList.contains("hidden"),
+        searchValue: search.value || "",
+        resultHTML: result.innerHTML || "",
+        savedAt: Date.now()
+      };
+      sessionStorage.setItem(KEY, JSON.stringify(state));
+    } catch(e) {}
+  }
+  function restoreDiaryReturnState(){
+    try {
+      const raw = sessionStorage.getItem(KEY);
+      if (!raw) return;
+      const state = JSON.parse(raw);
+      if (!state || !state.diaryVisible || !document.getElementById("adminPropertyDiary")) return;
+      const diary = document.getElementById("adminPropertyDiary");
+      const search = document.getElementById("diarySearchId");
+      const result = document.getElementById("diaryResult");
+      if (!diary || !search || !result) return;
+      if (Date.now() - Number(state.savedAt || 0) > 6 * 60 * 60 * 1000) {
+        sessionStorage.removeItem(KEY);
+        return;
+      }
+      diary.classList.remove("hidden");
+      search.value = state.searchValue || "";
+      result.innerHTML = state.resultHTML || result.innerHTML;
+      requestAnimationFrame(function(){
+        window.scrollTo(0, Number(state.scrollY || 0));
+        setTimeout(function(){ window.scrollTo(0, Number(state.scrollY || 0)); }, 180);
+      });
+    } catch(e) {}
+  }
+  document.addEventListener("click", function(ev){
+    const link = ev.target && ev.target.closest ? ev.target.closest('#diaryResult a[href^="tel:"], #diaryResult a[href*="wa.me/"]') : null;
+    if (link) saveDiaryReturnState();
+  }, true);
+  window.addEventListener("pagehide", saveDiaryReturnState);
+  window.addEventListener("pageshow", function(){ restoreDiaryReturnState(); });
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "hidden") saveDiaryReturnState();
+  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", restoreDiaryReturnState, {once:true});
+  } else {
+    restoreDiaryReturnState();
+  }
+})();
+</script>
+
 </body>
 </html>
