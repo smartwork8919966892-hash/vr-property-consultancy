@@ -17,7 +17,7 @@ button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;pad
 .adBannerMedia{display:block;width:100%;height:100%;object-fit:contain;background:#e8eef7}
 .homeAdBanner video{object-fit:contain}
 .propertyHeading{margin:0 0 14px}.propertyHeading h1{font-size:clamp(24px,4vw,34px);margin:0;color:var(--navy)}
-.adminBarButtons{display:flex;gap:8px;flex-wrap:wrap}
+.adminBarButtons{display:flex;gap:8px;flex-wrap:wrap}.adminBarButtons button{flex:1 1 150px}.adminBarButtons button[onclick="openPropertyDiary()"]{background:#fff7d6;color:#684800;border:2px solid #e2b93b;order:2}
 #adBannerDialog .modal{width:min(560px,94vw)}
 @media(max-width:600px){.homeAdBanner{height:auto;aspect-ratio:16/9}.adminbar{align-items:flex-start;gap:12px;flex-direction:column}.adminBarButtons{width:100%}.adminBarButtons button{flex:1}}
 
@@ -174,7 +174,7 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 <main class="wrap">
 <section id="homeAdBanner" class="homeAdBanner"><img id="adBannerImage" class="adBannerMedia hidden" alt="VR Properties advertisement"><video id="adBannerVideo" class="adBannerMedia hidden" autoplay muted loop playsinline controls></video></section><section class="propertyHeading"><h1>Find the Right Property</h1></section>
 <section class="stats"><div class="stat"><b id="total">0</b><span>Total Properties</span></div><div class="stat"><b id="available">0</b><span>Available</span></div><div class="stat"><b id="sold">0</b><span>Sold</span></div></section>
-<div id="adminBar" class="adminbar hidden"><span><b>Admin mode active</b> — You can manage property listings.</span><div class="adminBarButtons"><button class="light" type="button" onclick="openAdBannerEditor()">Manage Ad Banner</button><button class="blue" onclick="openProperty()">＋ Add Property</button></div></div>
+<div id="adminBar" class="adminbar hidden"><span><b>Admin mode active</b> — You can manage property listings.</span><div class="adminBarButtons"><button class="light" type="button" onclick="openAdBannerEditor()">Manage Ad Banner</button><button class="light" type="button" onclick="openPropertyDiary()">Property Diary</button><button class="blue" onclick="openProperty()">＋ Add Property</button></div></div>
 <div class="toolbar"><input id="search" class="search" placeholder="Search by property name or location..." oninput="currentPage=1;render()"><select id="typeFilter" onchange="currentPage=1;render()"><option value="">All Property Types</option><option>Residential Plots</option><option>Commercial Properties</option><option>Agriculture Land</option><option>Houses / Flats</option><option>Industrial Properties</option><option>Ventures</option><option>Other</option></select></div>
 <div id="grid" class="grid"><div class="empty">Loading properties…</div></div>
 <div id="pagination" class="pagination"></div>
@@ -207,6 +207,13 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 <section id="adminEnquiries" class="hidden">
   <h2>Customer Enquiries</h2>
   <div id="enquiryList"><div class="empty">No customer enquiries yet.</div></div>
+</section>
+
+<section id="adminPropertyDiary" class="hidden" style="margin:20px 0;background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px">
+  <h2 style="margin:0 0 6px;color:var(--navy)">Admin Property Diary</h2>
+  <p class="meta">Private owner details are visible only to the signed-in admin. Search with Property ID or Property Code.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="diarySearchId" placeholder="Enter Property ID / Property Code" style="flex:1;min-width:190px;border:1px solid #d7dee8;border-radius:10px;padding:11px 12px"><button class="blue" type="button" onclick="searchPropertyDiary()">Search</button></div>
+  <div id="diaryResult" style="margin-top:14px"><div class="empty">Enter a Property ID to find its details.</div></div>
 </section>
 
 </main>
@@ -250,6 +257,9 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 <input id="lift" placeholder="Lift (e.g. Yes / No)">
 <input id="uds" placeholder="UDS (e.g. 35 Sq.Yds)">
 <input id="constructionAge" placeholder="Age of Construction (e.g. 5 Years)">
+<div class="full" style="border-top:1px solid var(--line);padding-top:12px"><b>Private Owner Details (Admin only)</b><div class="help">Owner name and phone are stored separately and are never displayed on the public website.</div></div>
+<input id="ownerName" placeholder="Owner Name (Admin only)">
+<input id="ownerPhone" type="tel" inputmode="tel" placeholder="Owner Phone Number (Admin only)">
 <input id="mapUrl" class="full" type="url" placeholder="Google Maps link (optional)">
 <textarea id="description" class="full" placeholder="Property description / details"></textarea>
 <div class="full"><label for="photos"><b>Property photos</b></label><input id="photos" type="file" accept="image/*" multiple style="display:block;width:100%;margin-top:8px"><div id="photoHelp" class="help">Select up to 5 property photos. Existing photos are kept when editing.</div><div id="existingPhotoList" class="existingPhotoList"></div></div>
@@ -275,7 +285,7 @@ $("year").textContent = new Date().getFullYear();
 function safe(s){return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function msg(id,text,kind=""){const el=$(id);el.textContent=text;el.className="status full"+(kind?" "+kind:"");el.classList.remove("hidden");}
 function clearMsg(id){$(id).classList.add("hidden");}
-function setAdmin(on){isAdmin=on;$("loginBtn").classList.toggle("hidden",on);$("logoutBtn").classList.toggle("hidden",!on);$("adminBar").classList.toggle("hidden",!on);$("adminEnquiries").classList.toggle("hidden",!on);render();if(on)loadEnquiries();}
+function setAdmin(on){isAdmin=on;$("loginBtn").classList.toggle("hidden",on);$("logoutBtn").classList.toggle("hidden",!on);$("adminBar").classList.toggle("hidden",!on);$("adminEnquiries").classList.toggle("hidden",!on);$("adminPropertyDiary").classList.add("hidden");if(!on){$("diaryResult").innerHTML="<div class=\"empty\">Admin login required.</div>";}render();if(on)loadEnquiries();}
 function publicPhoto(path){if(/^https?:\/\//i.test(path))return path;return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;}
 
 const AD_TABLE="homepage_advertisement", AD_BUCKET="site-banners";
@@ -629,12 +639,31 @@ function removeExistingVideo(){
   $("videoHelp").textContent="Existing video marked for removal. Press Save Property to confirm.";
   renderExistingVideo();
 }
-function openProperty(){
-  $("propertyForm").reset();$("editId").value="";editingPhotoPaths=[];removedPhotoPaths=[];editingVideoPath=null;renderExistingVideo();$("existingPhotoList").innerHTML="";$("propertyCodeDisplay").value="Generated automatically after saving";$("propertyVideo").value="";$("propertyHeading").textContent="Add Property";$("photoHelp").textContent="Select up to 5 property photos. Photos will upload to the Supabase property-photos bucket.";$("videoHelp").textContent="Optional: upload one short property walkthrough video.";clearMsg("propertyMessage");$("propertyDialog").showModal();
+function openPropertyDiary(){
+  if(!isAdmin){alert("Please sign in as admin.");return;}
+  $("adminPropertyDiary").classList.remove("hidden");
+  $("diarySearchId").value="";
+  $("diaryResult").innerHTML='<div class="empty">Enter a Property ID or Property Code to search.</div>';
+  $("adminPropertyDiary").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function editProperty(id){
+async function searchPropertyDiary(){
+  if(!isAdmin){alert("Admin login required.");return;}
+  const term=$("diarySearchId").value.trim();
+  if(!term){$("diaryResult").innerHTML='<div class="empty">Please enter a Property ID or Property Code.</div>';return;}
+  $("diaryResult").innerHTML='<div class="empty">Searching…</div>';
+  const p=properties.find(x=>String(x.id).toLowerCase()===term.toLowerCase()||String(x.property_code||"").toLowerCase()===term.toLowerCase());
+  if(!p){$("diaryResult").innerHTML='<div class="empty">No property found for that ID / Code.</div>';return;}
+  const {data:o,error}=await db.from("property_owner_contacts").select("owner_name,owner_phone,updated_at").eq("property_id",String(p.id)).maybeSingle();
+  if(error){$("diaryResult").innerHTML='<div class="status error">Could not load private owner details: '+safe(error.message)+'</div>';return;}
+  const rows=[["Property ID",p.id],["Property Code",p.property_code],["Title",p.title],["Category",p.type],["Status",p.status],["Price",p.price],["Location",p.location],["Area",p.area],["Facing",p.facing],["Car Parking",p.car_parking],["Lift",p.lift],["UDS",p.uds],["Age of Construction",p.construction_age],["Owner Name",o?.owner_name||"Not added"],["Owner Phone",o?.owner_phone||"Not added"]];
+  $("diaryResult").innerHTML='<div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:#f8fafc"><h3 style="margin:0 0 10px;color:var(--navy)">Property Diary Record</h3>'+rows.map(([k,v])=>'<div style="display:grid;grid-template-columns:minmax(110px, .8fr) 1.2fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px"><b>'+safe(k)+'</b><span style="overflow-wrap:anywhere">'+safe(v||"—")+'</span></div>').join("")+'</div>';
+}
+function openProperty(){
+  $("propertyForm").reset();$("editId").value="";$("ownerName").value="";$("ownerPhone").value="";editingPhotoPaths=[];removedPhotoPaths=[];editingVideoPath=null;renderExistingVideo();$("existingPhotoList").innerHTML="";$("propertyCodeDisplay").value="Generated automatically after saving";$("propertyVideo").value="";$("propertyHeading").textContent="Add Property";$("photoHelp").textContent="Select up to 5 property photos. Photos will upload to the Supabase property-photos bucket.";$("videoHelp").textContent="Optional: upload one short property walkthrough video.";clearMsg("propertyMessage");$("propertyDialog").showModal();
+}
+async function editProperty(id){
   const p=properties.find(x=>String(x.id)===String(id));if(!p)return;
-  $("editId").value=p.id;$("propertyCodeDisplay").value=p.property_code||"Code not assigned";$("title").value=p.title||"";$("type").value=p.type||"Residential Plots";$("status").value=p.status||"Available";$("price").value=p.price||"";$("location").value=p.location||"";$("area").value=p.area||"";$("facing").value=p.facing||"";$("carParking").value=p.car_parking||"";$("lift").value=p.lift||"";$("uds").value=p.uds||"";$("constructionAge").value=p.construction_age||"";$("mapUrl").value=p.map_url||"";$("description").value=p.description||"";$("photos").value="";$("propertyVideo").value="";editingPhotoPaths=Array.isArray(p.photos)?[...p.photos]:[];removedPhotoPaths=[];editingVideoPath=p.video_path||null;renderExistingPhotos();renderExistingVideo();$("photoHelp").textContent=editingPhotoPaths.length+" existing photo(s). Remove any photo you want to replace, then choose new photos.";$("videoHelp").textContent=p.video_path?"An existing video is saved. Select a new video only if you want to replace it.":"No video saved yet. You may upload one optional video.";clearMsg("propertyMessage");$("propertyHeading").textContent="Edit Property";$("propertyDialog").showModal();
+  $("editId").value=p.id;$("propertyCodeDisplay").value=p.property_code||"Code not assigned";$("title").value=p.title||"";$("type").value=p.type||"Residential Plots";$("status").value=p.status||"Available";$("price").value=p.price||"";$("location").value=p.location||"";$("area").value=p.area||"";$("facing").value=p.facing||"";$("carParking").value=p.car_parking||"";$("lift").value=p.lift||"";$("uds").value=p.uds||"";$("constructionAge").value=p.construction_age||"";$("mapUrl").value=p.map_url||"";$("description").value=p.description||"";$("photos").value="";$("propertyVideo").value="";editingPhotoPaths=Array.isArray(p.photos)?[...p.photos]:[];removedPhotoPaths=[];editingVideoPath=p.video_path||null;renderExistingPhotos();renderExistingVideo();$("photoHelp").textContent=editingPhotoPaths.length+" existing photo(s). Remove any photo you want to replace, then choose new photos.";$("videoHelp").textContent=p.video_path?"An existing video is saved. Select a new video only if you want to replace it.":"No video saved yet. You may upload one optional video.";clearMsg("propertyMessage");$("propertyHeading").textContent="Edit Property";$("ownerName").value="";$("ownerPhone").value="";$("propertyDialog").showModal();if(isAdmin){const {data:ownerData,error:ownerError}=await db.from("property_owner_contacts").select("owner_name,owner_phone").eq("property_id",String(p.id)).maybeSingle();if(ownerError){console.warn("Private owner details could not be loaded:",ownerError.message);}else if(ownerData){$("ownerName").value=ownerData.owner_name||"";$("ownerPhone").value=ownerData.owner_phone||"";}}
 }
 $("photos").addEventListener("change",()=>{
   const count=editingPhotoPaths.length+$("photos").files.length;
@@ -649,8 +678,13 @@ $("propertyForm").addEventListener("submit",async e=>{
     const files=[...$("photos").files];if((payload.photos||[]).length+files.length>5)throw new Error("Each property can have a maximum of 5 photos. Remove an existing photo or select fewer new photos.");if(files.length)payload.photos=await uploadPhotos(files,payload.photos);const videoFile=$("propertyVideo").files[0];const previousVideoPath=payload.video_path;if(videoFile)payload.video_path=await uploadVideo(videoFile,payload.video_path);
     let result;
     if(id)result=await db.from(TABLE).update(payload).eq("id",id);
-    else result=await db.from(TABLE).insert(payload);
+    else result=await db.from(TABLE).insert(payload).select("id").single();
     if(result.error)throw result.error;
+    const savedPropertyId=id||result.data?.id;
+    if(!savedPropertyId)throw new Error("Property saved, but its ID could not be read for the private diary.");
+    const ownerName=$("ownerName").value.trim(), ownerPhone=$("ownerPhone").value.trim();
+    if(ownerName||ownerPhone){const ownerSave=await db.from("property_owner_contacts").upsert({property_id:String(savedPropertyId),owner_name:ownerName||null,owner_phone:ownerPhone||null,updated_at:new Date().toISOString()},{onConflict:"property_id"});if(ownerSave.error)throw new Error("Property saved, but private owner details could not be saved: "+ownerSave.error.message);}
+    else {const ownerDelete=await db.from("property_owner_contacts").delete().eq("property_id",String(savedPropertyId));if(ownerDelete.error)throw new Error("Property saved, but old private owner details could not be cleared: "+ownerDelete.error.message);}
     if(removedPhotoPaths.length){const cleanupPhotos=await db.storage.from(BUCKET).remove(removedPhotoPaths);if(cleanupPhotos.error)console.warn("Removed photos from listing, but storage cleanup failed:",cleanupPhotos.error.message);}
     if(previousVideoPath&&previousVideoPath!==payload.video_path){const cleanup=await db.storage.from(VIDEO_BUCKET).remove([previousVideoPath]);if(cleanup.error)console.warn("Old video cleanup could not be completed:",cleanup.error.message);}
     $("propertyDialog").close();editingPhotoPaths=[];removedPhotoPaths=[];editingVideoPath=null;await loadProperties();
