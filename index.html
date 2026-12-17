@@ -1,5 +1,6 @@
--- VR Properties: private owner contact details for Admin Property Diary
--- Run this in Supabase Dashboard > SQL Editor.
+-- VR PROPERTIES: PRIVATE OWNER DIARY SETUP
+-- Run ONLY in Supabase Dashboard -> SQL Editor -> New query.
+-- This script is safe to run again (idempotent).
 
 create table if not exists public.property_owner_contacts (
   property_id text primary key,
@@ -8,30 +9,37 @@ create table if not exists public.property_owner_contacts (
   updated_at timestamptz not null default now()
 );
 
--- Upgrade the table if it was created earlier with phone-only fields.
 alter table public.property_owner_contacts
   add column if not exists owner_name text;
+
 alter table public.property_owner_contacts
   add column if not exists owner_phone text;
+
 alter table public.property_owner_contacts
   add column if not exists updated_at timestamptz not null default now();
 
 alter table public.property_owner_contacts enable row level security;
 
--- Remove old broad policies, then allow only authenticated admins whose
--- Supabase Auth app_metadata contains { "is_admin": true }.
+-- Remove known older policies so no earlier public-read policy remains.
 drop policy if exists "Admins can manage property owner contacts" on public.property_owner_contacts;
 drop policy if exists "Public can read property owner contacts" on public.property_owner_contacts;
 drop policy if exists "Allow admin owner contact access" on public.property_owner_contacts;
+drop policy if exists "Admin only owner contacts" on public.property_owner_contacts;
 
-create policy "Allow admin owner contact access"
+-- Only signed-in users whose Supabase Auth app_metadata has is_admin=true
+-- can read or change owner names and phone numbers.
+create policy "Admin only owner contacts"
 on public.property_owner_contacts
 for all
 to authenticated
 using ((auth.jwt() -> 'app_metadata' ->> 'is_admin') = 'true')
 with check ((auth.jwt() -> 'app_metadata' ->> 'is_admin') = 'true');
 
-grant select, insert, update, delete on public.property_owner_contacts to authenticated;
-revoke all on public.property_owner_contacts from anon;
+-- Explicitly remove access from public/anonymous roles; grant table actions
+-- only to authenticated users, still restricted by the RLS policy above.
+revoke all on table public.property_owner_contacts from public;
+revoke all on table public.property_owner_contacts from anon;
+grant select, insert, update, delete on table public.property_owner_contacts to authenticated;
 
--- No anon/public policy is intentionally created. Do not add a public SELECT policy.
+comment on table public.property_owner_contacts is
+  'Private VR Properties owner contacts. Admin-only via RLS; never expose on public website.';
