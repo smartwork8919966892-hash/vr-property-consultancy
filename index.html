@@ -348,7 +348,7 @@ $("adBannerForm").addEventListener("submit",async e=>{
   if(file){
    const isImage=file.type.startsWith("image/"),isVideo=file.type.startsWith("video/");
    if(!isImage&&!isVideo)throw new Error("Please choose an image or video file.");
-   const uploadFile=isImage?await compressPropertyImage(file):file;
+   const uploadFile=isImage?await compressPropertyImage(file):await compressPropertyVideo(file,"adBannerMessageStatus");
    const ext=(uploadFile.name.split(".").pop()||(isImage?"webp":"mp4")).toLowerCase().replace(/[^a-z0-9]/g,"");
    const path=`${crypto.randomUUID()}.${ext}`;
    const {error:uploadError}=await db.storage.from(AD_BUCKET).upload(path,uploadFile,{cacheControl:"3600",upsert:false,contentType:uploadFile.type});
@@ -595,10 +595,57 @@ async function compressPropertyImage(file){
     return new File([blob],(file.name.replace(/\.[^.]+$/,"")||"property-photo")+".webp",{type:"image/webp",lastModified:Date.now()});
   }finally{URL.revokeObjectURL(imageUrl);}
 }
+let videoCompressorPromise=null;
+async function compressPropertyVideo(file,statusId="videoHelp"){
+  if(!file||!file.type.startsWith("video/"))throw new Error("Please select a valid video file.");
+  const status=$(statusId);
+  if(status)status.textContent="Preparing video compressor… The first video may take a little longer.";
+  try{
+    if(!videoCompressorPromise){
+      videoCompressorPromise=(async()=>{
+        const ffmpegBase="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm";
+        const {FFmpeg}=await import(ffmpegBase+"/index.js");
+        const {toBlobURL}=await import("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js");
+        const ffmpeg=new FFmpeg();
+        const coreBase="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
+        await ffmpeg.load({
+          classWorkerURL:await toBlobURL(ffmpegBase+"/worker.js","text/javascript"),
+          coreURL:await toBlobURL(coreBase+"/ffmpeg-core.js","text/javascript"),
+          wasmURL:await toBlobURL(coreBase+"/ffmpeg-core.wasm","application/wasm")
+        });
+        return ffmpeg;
+      })();
+    }
+    const ffmpeg=await videoCompressorPromise;
+    const inputName="input_"+crypto.randomUUID().replace(/-/g,"")+"."+((file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4");
+    const outputName="compressed_"+crypto.randomUUID().replace(/-/g,"")+".mp4";
+    if(status)status.textContent="Compressing video to 720p MP4… Please keep this window open.";
+    const onProgress=({progress})=>{if(status)status.textContent="Compressing video… "+Math.max(0,Math.min(100,Math.round(progress*100)))+"%";};
+    ffmpeg.on("progress",onProgress);
+    try{
+      await ffmpeg.writeFile(inputName,new Uint8Array(await file.arrayBuffer()));
+      const scaleFilter="scale='if(gte(iw,ih),trunc(min(1280,iw)/2)*2,-2)':'if(gte(iw,ih),-2,trunc(min(720,ih)/2)*2)'";
+      const result=await ffmpeg.exec(["-i",inputName,"-map","0:v:0","-map","0:a?","-vf",scaleFilter,"-c:v","libx264","-preset","veryfast","-crf","28","-pix_fmt","yuv420p","-c:a","aac","-b:a","96k","-movflags","+faststart",outputName]);
+      if(result!==0)throw new Error("Video compression failed. Please try a shorter or smaller video.");
+      const data=await ffmpeg.readFile(outputName);
+      if(!data||!data.length)throw new Error("Compressed video could not be created.");
+      if(status)status.textContent="Video compressed: "+(file.size/1048576).toFixed(1)+" MB → "+(data.length/1048576).toFixed(1)+" MB. Ready to upload.";
+      return new File([data],(file.name.replace(/\.[^.]+$/,"" )||"property-video")+"-720p.mp4",{type:"video/mp4",lastModified:Date.now()});
+    }finally{
+      ffmpeg.off("progress",onProgress);
+      try{await ffmpeg.deleteFile(inputName);}catch(_){}
+      try{await ffmpeg.deleteFile(outputName);}catch(_){}
+    }
+  }catch(error){
+    videoCompressorPromise=null;
+    if(status)status.textContent="Video compression could not start. No uncompressed video was uploaded.";
+    throw new Error("Video compression failed: "+(error?.message||"Please check your internet connection and try again."));
+  }
+}
 async function uploadVideo(file,existingPath=null){
-  const ext=(file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"");
-  const path=`${crypto.randomUUID()}.${ext}`;
-  const {error}=await db.storage.from(VIDEO_BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"video/mp4"});
+  const compressedFile=await compressPropertyVideo(file);
+  const path=`${crypto.randomUUID()}.mp4`;
+  const {error}=await db.storage.from(VIDEO_BUCKET).upload(path,compressedFile,{cacheControl:"3600",upsert:false,contentType:"video/mp4"});
   if(error)throw error;
   return path;
 }
