@@ -737,7 +737,12 @@ $("propertyForm").addEventListener("submit",async e=>{
     else {const ownerDelete=await db.from("property_owner_contacts").delete().eq("property_id",String(savedPropertyId));if(ownerDelete.error)throw new Error("Property saved, but old private owner details could not be cleared: "+ownerDelete.error.message);}
     if(removedPhotoPaths.length){const cleanupPhotos=await db.storage.from(BUCKET).remove(removedPhotoPaths);if(cleanupPhotos.error)console.warn("Removed photos from listing, but storage cleanup failed:",cleanupPhotos.error.message);}
     if(previousVideoPath&&previousVideoPath!==payload.video_path){const cleanup=await db.storage.from(VIDEO_BUCKET).remove([previousVideoPath]);if(cleanup.error)console.warn("Old video cleanup could not be completed:",cleanup.error.message);}
-    $("propertyDialog").close();editingPhotoPaths=[];removedPhotoPaths=[];editingVideoPath=null;await loadProperties();alert("Saved Successfully");
+    alert("Saved Successfully");
+$("propertyDialog").close();
+editingPhotoPaths=[];
+removedPhotoPaths=[];
+editingVideoPath=null;
+await loadProperties();
   }catch(err){msg("propertyMessage",err.message||"Could not save property.","error");}
 });
 async function deleteProperty(id){
