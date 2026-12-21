@@ -603,11 +603,13 @@ async function compressPropertyVideo(file,statusId="videoHelp"){
   try{
     if(!videoCompressorPromise){
       videoCompressorPromise=(async()=>{
-        const {FFmpeg}=await import("https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js");
+        const ffmpegBase="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm";
+        const {FFmpeg}=await import(ffmpegBase+"/index.js");
         const {toBlobURL}=await import("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js");
         const ffmpeg=new FFmpeg();
         const coreBase="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
         await ffmpeg.load({
+          classWorkerURL:await toBlobURL(ffmpegBase+"/worker.js","text/javascript"),
           coreURL:await toBlobURL(coreBase+"/ffmpeg-core.js","text/javascript"),
           wasmURL:await toBlobURL(coreBase+"/ffmpeg-core.wasm","application/wasm")
         });
@@ -622,16 +624,17 @@ async function compressPropertyVideo(file,statusId="videoHelp"){
     ffmpeg.on("progress",onProgress);
     try{
       await ffmpeg.writeFile(inputName,new Uint8Array(await file.arrayBuffer()));
-      const result=await ffmpeg.exec(["-i",inputName,"-vf","scale='if(gte(iw,ih),min(1280,iw),-2)':'if(gte(iw,ih),-2,min(720,ih))'","-c:v","libx264","-preset","veryfast","-crf","28","-pix_fmt","yuv420p","-c:a","aac","-b:a","96k","-movflags","+faststart",outputName]);
+      const scaleFilter="scale='if(gte(iw,ih),trunc(min(1280,iw)/2)*2,-2)':'if(gte(iw,ih),-2,trunc(min(720,ih)/2)*2)'";
+      const result=await ffmpeg.exec(["-i",inputName,"-map","0:v:0","-map","0:a?","-vf",scaleFilter,"-c:v","libx264","-preset","veryfast","-crf","28","-pix_fmt","yuv420p","-c:a","aac","-b:a","96k","-movflags","+faststart",outputName]);
       if(result!==0)throw new Error("Video compression failed. Please try a shorter or smaller video.");
       const data=await ffmpeg.readFile(outputName);
       if(!data||!data.length)throw new Error("Compressed video could not be created.");
-      return new File([data],(file.name.replace(/\.[^.]+$/,"")||"property-video")+"-720p.mp4",{type:"video/mp4",lastModified:Date.now()});
+      if(status)status.textContent="Video compressed to 720p MP4. Ready to upload.";
+      return new File([data],(file.name.replace(/\.[^.]+$/,"" )||"property-video")+"-720p.mp4",{type:"video/mp4",lastModified:Date.now()});
     }finally{
       ffmpeg.off("progress",onProgress);
       try{await ffmpeg.deleteFile(inputName);}catch(_){}
       try{await ffmpeg.deleteFile(outputName);}catch(_){}
-      if(status)status.textContent="Video compressed to 720p MP4. Ready to upload.";
     }
   }catch(error){
     videoCompressorPromise=null;
