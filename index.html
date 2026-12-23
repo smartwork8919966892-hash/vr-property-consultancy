@@ -607,9 +607,15 @@ async function compressPropertyVideo(file,statusId="videoHelp"){
         const {FFmpeg}=await import(ffmpegBase+"/index.js");
         const {toBlobURL}=await import("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js");
         const ffmpeg=new FFmpeg();
-        const coreBase="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
+        // worker.js imports ./const.js and ./errors.js. A blob URL cannot resolve
+        // relative paths, so rewrite them to full CDN URLs.
+        const workerResponse=await fetch(ffmpegBase+"/worker.js");
+        if(!workerResponse.ok)throw new Error("Could not download the video compressor.");
+        const workerCode=(await workerResponse.text()).replace(/(["'])\.\//g,"$1"+ffmpegBase+"/");
+        const classWorkerURL=URL.createObjectURL(new Blob([workerCode],{type:"text/javascript"}));
+        const coreBase="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
         await ffmpeg.load({
-          classWorkerURL:await toBlobURL(ffmpegBase+"/worker.js","text/javascript"),
+          classWorkerURL,
           coreURL:await toBlobURL(coreBase+"/ffmpeg-core.js","text/javascript"),
           wasmURL:await toBlobURL(coreBase+"/ffmpeg-core.wasm","application/wasm")
         });
@@ -639,7 +645,7 @@ async function compressPropertyVideo(file,statusId="videoHelp"){
   }catch(error){
     videoCompressorPromise=null;
     if(status)status.textContent="Video compression could not start. No uncompressed video was uploaded.";
-    throw new Error("Video compression failed: "+(error?.message||"Please check your internet connection and try again."));
+    throw new Error("Video compression failed: "+(error?.message||error||"Please check your internet connection and try again."));
   }
 }
 async function uploadVideo(file,existingPath=null){
