@@ -392,7 +392,7 @@ function render(){
         <strong class="cardLocation">📍 ${safe(p.location||"—")}</strong>
         <span class="propertyCode">ID: ${safe(p.property_code||"Pending")}</span>
       </div>
-      <div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}" loading="lazy" onclick="${p.video_path||youtubeId(p.youtube_url)?`openPropertyVideoPreview('${p.id}')`:`openPropertyGallery('${p.id}')`}" title="${p.video_path||youtubeId(p.youtube_url)?'Tap to preview video':'View photos'}">`:"Property photos coming soon"}${p.video_path?`<button class="videoPreviewHint" type="button" onclick="openPropertyVideoPreview('${p.id}')">▶ Tap to preview</button>`:""}${photos.length>1?`<span class="photoCount">＋${photos.length-1}</span>`:""}</div>
+      <div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}" loading="lazy" onclick="${p.video_path||youtubeId(p.youtube_url)?`openPropertyVideoPreview('${p.id}')`:`openPropertyGallery('${p.id}')`}" title="${p.video_path||youtubeId(p.youtube_url)?'Tap to preview video':'View photos'}">`:"Property photos coming soon"}${p.video_path||youtubeId(p.youtube_url)?`<button class="videoPreviewHint" type="button" onclick="openPropertyVideoPreview('${p.id}')">▶ Tap to preview</button>`:""}${photos.length>1?`<span class="photoCount">＋${photos.length-1}</span>`:""}</div>
       <div class="cardFooter">
         <div class="singleLineActions">
           <span class="pill ${statusClass}">${safe(p.status||"Available")}</span>
@@ -789,7 +789,7 @@ $("propertyForm").addEventListener("submit",async e=>{
   const payload={title:$("title").value.trim(),type:$("type").value,status:$("status").value,price:$("price").value.trim(),location:$("location").value.trim(),area:$("area").value.trim(),facing:$("facing").value.trim(),car_parking:$("carParking").value.trim(),lift:$("lift").value.trim(),uds:$("uds").value.trim(),construction_age:$("constructionAge").value.trim(),map_url:$("mapUrl").value.trim(),description:$("description").value.trim(),photos:id?[...editingPhotoPaths]:[],video_path:editingVideoPath||null,youtube_url:$("youtubeUrl").value.trim()||null};
   try{
     if(payload.youtube_url&&!youtubeId(payload.youtube_url))throw new Error("Please enter a valid YouTube video link.");
-    const files=[...$("photos").files];if((payload.photos||[]).length+files.length>5)throw new Error("Each property can have a maximum of 5 photos. Remove an existing photo or select fewer new photos.");if(files.length)payload.photos=await uploadPhotos(files,payload.photos);const videoFile=$("propertyVideo").files[0];const previousVideoPath=payload.video_path;if(videoFile)payload.video_path=await uploadVideo(videoFile,payload.video_path);
+    const files=[...$("photos").files];if((payload.photos||[]).length+files.length>5)throw new Error("Each property can have a maximum of 5 photos. Remove an existing photo or select fewer new photos.");if(files.length)payload.photos=await uploadPhotos(files,payload.photos);const videoFile=$("propertyVideo").files[0];const previousVideoPath=old?.video_path||null;if(videoFile)payload.video_path=await uploadVideo(videoFile,payload.video_path);
     let result;
     if(id)result=await db.from(TABLE).update(payload).eq("id",id);
     else result=await db.from(TABLE).insert(payload).select("id").single();
