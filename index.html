@@ -283,6 +283,7 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 <div class="field full"><label for="description">Property Description / Details</label><textarea id="description" class="full" placeholder="Property description / details"></textarea></div>
 <div class="full"><label for="photos"><b>Property photos</b></label><input id="photos" type="file" accept="image/*" multiple style="display:block;width:100%;margin-top:8px"><div id="photoHelp" class="help">Select up to 5 property photos. Existing photos are kept when editing.</div><div id="existingPhotoList" class="existingPhotoList"></div></div>
 <div class="full"><label for="propertyVideo"><b>Property video (one video)</b></label><input id="propertyVideo" type="file" accept="video/*" style="display:block;width:100%;margin-top:8px"><div id="videoHelp" class="help">Optional: upload one short property walkthrough video. A newly selected video replaces the previous video.</div><div id="existingVideoControl" class="existingVideoControl" style="display:none"></div></div>
+<div class="full"><label for="youtubeUrl"><b>YouTube video link</b></label><input id="youtubeUrl" type="url" placeholder="https://youtu.be/..." style="display:block;width:100%;margin-top:8px"><div class="help">Optional. If added, visitors see the YouTube video instead of the uploaded one.</div></div>
 <div id="propertyMessage" class="status full hidden"></div>
 <div class="modalfoot full"><button type="button" class="light" onclick="propertyDialog.close()">Cancel</button><button class="blue">Save Property</button></div>
 </form></div></dialog>
@@ -363,6 +364,9 @@ $("adBannerForm").addEventListener("submit",async e=>{
  finally{if(submit){submit.disabled=false;submit.textContent="Save Advertisement";}}
 });
 
+// Stop YouTube or uploaded video when the details popup closes.
+$("propertyDetailsDialog").addEventListener("close",()=>{$("detailsContent").innerHTML="";});
+
 async function loadProperties(){
   $("grid").innerHTML='<div class="empty">Loading properties…</div>';
   const {data,error}=await db.from(TABLE).select("*").order("created_at",{ascending:false});
@@ -388,7 +392,7 @@ function render(){
         <strong class="cardLocation">📍 ${safe(p.location||"—")}</strong>
         <span class="propertyCode">ID: ${safe(p.property_code||"Pending")}</span>
       </div>
-      <div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}" loading="lazy" onclick="${p.video_path?`openPropertyVideoPreview('${p.id}')`:`openPropertyGallery('${p.id}')`}" title="${p.video_path?'Tap to preview video':'View photos'}">`:"Property photos coming soon"}${p.video_path?`<button class="videoPreviewHint" type="button" onclick="openPropertyVideoPreview('${p.id}')">▶ Tap to preview</button>`:""}${photos.length>1?`<span class="photoCount">＋${photos.length-1}</span>`:""}</div>
+      <div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}" loading="lazy" onclick="${p.video_path||youtubeId(p.youtube_url)?`openPropertyVideoPreview('${p.id}')`:`openPropertyGallery('${p.id}')`}" title="${p.video_path||youtubeId(p.youtube_url)?'Tap to preview video':'View photos'}">`:"Property photos coming soon"}${p.video_path?`<button class="videoPreviewHint" type="button" onclick="openPropertyVideoPreview('${p.id}')">▶ Tap to preview</button>`:""}${photos.length>1?`<span class="photoCount">＋${photos.length-1}</span>`:""}</div>
       <div class="cardFooter">
         <div class="singleLineActions">
           <span class="pill ${statusClass}">${safe(p.status||"Available")}</span>
@@ -413,23 +417,29 @@ function renderPagination(total,pages){
   host.innerHTML=out+`<span class="pageInfo">Page ${currentPage} of ${pages} · ${total} properties</span>`;
 }
 function goToPage(n){currentPage=n;render();window.scrollTo({top:0,behavior:"smooth"});}
+function youtubeId(url){
+  const m=String(url||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/);
+  return m?m[1]:"";
+}
 function openPropertyDetails(id){
   const p=properties.find(x=>String(x.id)===String(id));if(!p)return;
   $("detailsTitle").textContent=p.title||"Property Details";
   const fields=[["Property ID",p.property_code||"Pending"],["Property Type",p.type||"—"],["Location",p.location||"—"],["Area",p.area||"—"],["Price",p.price||"On request"],["Facing",p.facing||"—"],["Car Parking",p.car_parking||"—"],["Lift",p.lift||"—"],["UDS",p.uds||"—"],["Age of Construction",p.construction_age||"—"]];
-  $("detailsContent").innerHTML='<div class="detailsGrid">'+fields.map(([k,v])=>`<div><b>${safe(k)}</b>${safe(v)}</div>`).join("")+'</div>'+(p.description?`<h3>Description</h3><p>${safe(p.description)}</p>`:"")+(p.video_path?`<h3>Property Video</h3><video class="detailsPropertyVideo" controls playsinline preload="metadata" style="width:100%;max-height:360px;border-radius:12px;background:#000;margin:8px 0 14px" src="${safe(db.storage.from(VIDEO_BUCKET).getPublicUrl(p.video_path).data.publicUrl)}"></video>`:"")+(isAdmin?`<div class="adminDetailPanel"><b>Admin Controls</b><div class="adminDetailButtons"><button class="light" type="button" onclick="editProperty('${p.id}');$('propertyDetailsDialog').close()">Edit Property</button><button class="danger" type="button" onclick="deleteProperty('${p.id}');$('propertyDetailsDialog').close()">Delete Property</button></div></div>`:"");
+  $("detailsContent").innerHTML='<div class="detailsGrid">'+fields.map(([k,v])=>`<div><b>${safe(k)}</b>${safe(v)}</div>`).join("")+'</div>'+(p.description?`<h3>Description</h3><p>${safe(p.description)}</p>`:"")+(youtubeId(p.youtube_url)?`<h3>Property Video</h3><iframe src="https://www.youtube.com/embed/${youtubeId(p.youtube_url)}" title="Property video" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000;margin:8px 0 14px"></iframe>`:p.video_path?`<h3>Property Video</h3><video class="detailsPropertyVideo" controls playsinline preload="metadata" style="width:100%;max-height:360px;border-radius:12px;background:#000;margin:8px 0 14px" src="${safe(db.storage.from(VIDEO_BUCKET).getPublicUrl(p.video_path).data.publicUrl)}"></video>`:"")+(isAdmin?`<div class="adminDetailPanel"><b>Admin Controls</b><div class="adminDetailButtons"><button class="light" type="button" onclick="editProperty('${p.id}');$('propertyDetailsDialog').close()">Edit Property</button><button class="danger" type="button" onclick="deleteProperty('${p.id}');$('propertyDetailsDialog').close()">Delete Property</button></div></div>`:"");
   $("detailsActions").innerHTML="";
   $("propertyDetailsDialog").showModal();
 }
 
 function openPropertyVideoPreview(id){
-  const p=properties.find(x=>String(x.id)===String(id));if(!p||!p.video_path)return;
+  const p=properties.find(x=>String(x.id)===String(id));if(!p)return;
+  if(youtubeId(p.youtube_url)){openPropertyDetails(id);return;}
+  if(!p.video_path)return;
   openPropertyGallery(id);
   if(galleryVideoPath){galleryIndex=-1;renderGallery();}
 }
 function openPropertyGallery(id){
   const p=properties.find(x=>String(x.id)===String(id));if(!p)return;
-  galleryPropertyId=p.id;galleryPhotoPaths=Array.isArray(p.photos)?[...p.photos]:[];galleryItems=galleryPhotoPaths.map(publicPhoto);galleryVideoPath=p.video_path||null;galleryIndex=galleryItems.length?0:-1;
+  galleryPropertyId=p.id;galleryPhotoPaths=Array.isArray(p.photos)?[...p.photos]:[];galleryItems=galleryPhotoPaths.map(publicPhoto);galleryVideoPath=youtubeId(p.youtube_url)?null:(p.video_path||null);galleryIndex=galleryItems.length?0:-1;
   if(!galleryItems.length&&!galleryVideoPath)return;
   renderGallery();$("galleryVideoButton").classList.toggle("hidden",!galleryVideoPath);$("photoViewer").showModal();
 }
@@ -766,7 +776,7 @@ function openProperty(){
 }
 async function editProperty(id){
   const p=properties.find(x=>String(x.id)===String(id));if(!p)return;
-  $("editId").value=p.id;$("propertyCodeDisplay").value=p.property_code||"Code not assigned";$("title").value=p.title||"";$("type").value=p.type||"Residential Plots";$("status").value=p.status||"Available";$("price").value=p.price||"";$("location").value=p.location||"";$("area").value=p.area||"";$("facing").value=p.facing||"";$("carParking").value=p.car_parking||"";$("lift").value=p.lift||"";$("uds").value=p.uds||"";$("constructionAge").value=p.construction_age||"";$("mapUrl").value=p.map_url||"";$("description").value=p.description||"";$("photos").value="";$("propertyVideo").value="";editingPhotoPaths=Array.isArray(p.photos)?[...p.photos]:[];removedPhotoPaths=[];editingVideoPath=p.video_path||null;renderExistingPhotos();renderExistingVideo();$("photoHelp").textContent=editingPhotoPaths.length+" existing photo(s). Remove any photo you want to replace, then choose new photos.";$("videoHelp").textContent=p.video_path?"An existing video is saved. Select a new video only if you want to replace it.":"No video saved yet. You may upload one optional video.";clearMsg("propertyMessage");$("propertyHeading").textContent="Edit Property";$("ownerName").value="";$("ownerPhone").value="";$("propertyDialog").showModal();if(isAdmin){const {data:ownerData,error:ownerError}=await db.from("property_owner_contacts").select("owner_name,owner_phone").eq("property_id",String(p.id)).maybeSingle();if(ownerError){console.warn("Private owner details could not be loaded:",ownerError.message);}else if(ownerData){$("ownerName").value=ownerData.owner_name||"";$("ownerPhone").value=ownerData.owner_phone||"";}}
+  $("editId").value=p.id;$("propertyCodeDisplay").value=p.property_code||"Code not assigned";$("title").value=p.title||"";$("type").value=p.type||"Residential Plots";$("status").value=p.status||"Available";$("price").value=p.price||"";$("location").value=p.location||"";$("area").value=p.area||"";$("facing").value=p.facing||"";$("carParking").value=p.car_parking||"";$("lift").value=p.lift||"";$("uds").value=p.uds||"";$("constructionAge").value=p.construction_age||"";$("mapUrl").value=p.map_url||"";$("youtubeUrl").value=p.youtube_url||"";$("description").value=p.description||"";$("photos").value="";$("propertyVideo").value="";editingPhotoPaths=Array.isArray(p.photos)?[...p.photos]:[];removedPhotoPaths=[];editingVideoPath=p.video_path||null;renderExistingPhotos();renderExistingVideo();$("photoHelp").textContent=editingPhotoPaths.length+" existing photo(s). Remove any photo you want to replace, then choose new photos.";$("videoHelp").textContent=p.video_path?"An existing video is saved. Select a new video only if you want to replace it.":"No video saved yet. You may upload one optional video.";clearMsg("propertyMessage");$("propertyHeading").textContent="Edit Property";$("ownerName").value="";$("ownerPhone").value="";$("propertyDialog").showModal();if(isAdmin){const {data:ownerData,error:ownerError}=await db.from("property_owner_contacts").select("owner_name,owner_phone").eq("property_id",String(p.id)).maybeSingle();if(ownerError){console.warn("Private owner details could not be loaded:",ownerError.message);}else if(ownerData){$("ownerName").value=ownerData.owner_name||"";$("ownerPhone").value=ownerData.owner_phone||"";}}
 }
 $("photos").addEventListener("change",()=>{
   const count=editingPhotoPaths.length+$("photos").files.length;
@@ -776,8 +786,9 @@ $("photos").addEventListener("change",()=>{
 $("propertyForm").addEventListener("submit",async e=>{
   e.preventDefault();clearMsg("propertyMessage");
   const id=$("editId").value, old=properties.find(x=>String(x.id)===String(id));
-  const payload={title:$("title").value.trim(),type:$("type").value,status:$("status").value,price:$("price").value.trim(),location:$("location").value.trim(),area:$("area").value.trim(),facing:$("facing").value.trim(),car_parking:$("carParking").value.trim(),lift:$("lift").value.trim(),uds:$("uds").value.trim(),construction_age:$("constructionAge").value.trim(),map_url:$("mapUrl").value.trim(),description:$("description").value.trim(),photos:id?[...editingPhotoPaths]:[],video_path:editingVideoPath||null};
+  const payload={title:$("title").value.trim(),type:$("type").value,status:$("status").value,price:$("price").value.trim(),location:$("location").value.trim(),area:$("area").value.trim(),facing:$("facing").value.trim(),car_parking:$("carParking").value.trim(),lift:$("lift").value.trim(),uds:$("uds").value.trim(),construction_age:$("constructionAge").value.trim(),map_url:$("mapUrl").value.trim(),description:$("description").value.trim(),photos:id?[...editingPhotoPaths]:[],video_path:editingVideoPath||null,youtube_url:$("youtubeUrl").value.trim()||null};
   try{
+    if(payload.youtube_url&&!youtubeId(payload.youtube_url))throw new Error("Please enter a valid YouTube video link.");
     const files=[...$("photos").files];if((payload.photos||[]).length+files.length>5)throw new Error("Each property can have a maximum of 5 photos. Remove an existing photo or select fewer new photos.");if(files.length)payload.photos=await uploadPhotos(files,payload.photos);const videoFile=$("propertyVideo").files[0];const previousVideoPath=payload.video_path;if(videoFile)payload.video_path=await uploadVideo(videoFile,payload.video_path);
     let result;
     if(id)result=await db.from(TABLE).update(payload).eq("id",id);
