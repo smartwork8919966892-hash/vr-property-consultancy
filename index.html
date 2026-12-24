@@ -109,6 +109,9 @@ footer{text-align:center;color:var(--muted);padding:28px 16px;font-size:12px}
 .cardTopline{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 12px 8px;background:#dce5f1;min-width:0}
 .cardLocation{font-size:14px;font-weight:900;text-transform:uppercase;color:#102d59;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cardTopline .propertyCode{margin:0;flex:0 0 auto;font-size:10px;padding:5px 7px}
+.cardHeading{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0}
+.cardHeading .cardLocation{flex:0 1 auto}
+.cardTitle{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-left:2px solid #102d59;padding-left:10px;font-size:13px;font-weight:600;color:#000}
 .property .cover{display:block;flex:0 0 auto;width:100%!important;height:clamp(180px,48vw,260px)!important;min-height:0!important;background:#dce5f1;overflow:hidden}
 .property .cover img{display:block;width:100%!important;height:100%!important;object-fit:cover;cursor:zoom-in}
 .cardFooter{display:flex;flex-direction:column;gap:9px;width:100%;padding:10px 12px 12px;background:#dce5f1}
@@ -389,7 +392,10 @@ function render(){
     const statusClass=(p.status||"Available")==="Sold"?"sold":(p.status||"Available")==="Under Discussion"?"discussion":(p.status||"Available")==="On Hold"?"hold":"available";
     return `<article class="property">
       <div class="cardTopline">
-        <strong class="cardLocation">📍 ${safe(p.location||"—")}</strong>
+        <div class="cardHeading">
+          <strong class="cardLocation">📍 ${safe(p.location||"—")}</strong>
+          ${p.title?`<span class="cardTitle">${safe(p.title)}</span>`:""}
+        </div>
         <span class="propertyCode">ID: ${safe(p.property_code||"Pending")}</span>
       </div>
       <div class="cover">${first?`<img src="${safe(first)}" alt="${safe(p.title)}" loading="lazy" onclick="${p.video_path||youtubeId(p.youtube_url)?`openPropertyVideoPreview('${p.id}')`:`openPropertyGallery('${p.id}')`}" title="${p.video_path||youtubeId(p.youtube_url)?'Tap to preview video':'View photos'}">`:"Property photos coming soon"}${p.video_path||youtubeId(p.youtube_url)?`<button class="videoPreviewHint" type="button" onclick="openPropertyVideoPreview('${p.id}')">▶ Tap to preview</button>`:""}${photos.length>1?`<span class="photoCount">＋${photos.length-1}</span>`:""}</div>
